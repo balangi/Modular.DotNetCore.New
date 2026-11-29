@@ -1,7 +1,9 @@
+using Modular.Infrastructure.Runtime.Licensing;
+
 namespace Modular.Web.Support;
 
 public sealed record ModuleDto(string Id, string Name, string Description, bool IsEnabled, string RequiredLicense);
-public sealed record LicenseSnapshot(IReadOnlySet<string> Features);
+public sealed record LicenseSnapshot(IReadOnlySet<string> Features, bool IsValid, string? ErrorMessage = null, DateTimeOffset? ExpiresAtUtc = null);
 public sealed record MenuItem(string Text, string Url, string Icon, string? RequiredModule = null, string? RequiredLicense = null);
 public sealed record PanelLayout(string Title, IReadOnlyList<MenuItem> Items);
 
@@ -14,11 +16,18 @@ public interface IModuleService
     bool SetEnabled(string id, bool enabled);
     bool Delete(string id);
 }
-public interface ILicenseService { LicenseSnapshot Current(); bool HasFeature(string feature); }
+
+public interface ILicenseService
+{
+    LicenseSnapshot Current();
+    bool HasFeature(string feature);
+}
+
 public interface IAuthenticationService
 {
     Task<MockUser?> ValidateAsync(string userName, string password, CancellationToken cancellationToken = default);
 }
+
 public sealed record MockUser(string UserName, string DisplayName, string[] Roles, string[] Features);
 
 public sealed class InMemoryModuleService : IModuleService
@@ -36,12 +45,77 @@ public sealed class InMemoryModuleService : IModuleService
     public bool SetEnabled(string id, bool enabled) { var i = _items.FindIndex(x => x.Id.Equals(id, StringComparison.OrdinalIgnoreCase)); if (i < 0) return false; _items[i] = _items[i] with { IsEnabled = enabled }; return true; }
     public bool Delete(string id) { var item = Find(id); return item is not null && _items.Remove(item); }
 }
-public sealed class InMemoryLicenseService : ILicenseService
+
+/// <summary>
+/// پیاده‌سازی واقعی سرویس لایسنس مبتنی بر اعتبارسنجی رمزنگاری‌شده ECDSA و فایل ذخیره‌سازی رمزنگاری‌شده.
+/// </summary>
+public sealed class RealLicenseService : ILicenseService
 {
-    private readonly LicenseSnapshot _license = new(new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Accounting", "SportsFederation" });
-    public LicenseSnapshot Current() => _license;
-    public bool HasFeature(string feature) => _license.Features.Contains(feature);
+    private readonly LicenseSnapshot _snapshot;
+
+    public RealLicenseService(
+        IWebHostEnvironment env,
+        IConfiguration configuration)
+    {
+        var licensePath = configuration["Licensing:LicenseFilePath"] ?? Path.Combine(env.ContentRootPath, "App_Data", "license.lic");
+        var publicKeyBase64 = configuration["Licensing:PublicKeySpkiBase64"] ?? string.Empty;
+
+        // تعریف متغیرها در بالاترین اسکوپ سازنده تا در تمام بخش‌ها در دسترس باشند
+        var features = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        bool isValid = false;
+        string? error = null;
+        DateTimeOffset? expiresAt = null;
+
+        try
+        {
+            if (File.Exists(licensePath) && !string.IsNullOrWhiteSpace(publicKeyBase64))
+            {
+                var token = File.ReadAllText(licensePath).Trim();
+
+                using var validator = new LicenseSignatureValidator(publicKeyBase64);
+
+                string? hardwareId = null;
+                string? domain = env.IsDevelopment() ? null : configuration["Licensing:Domain"];
+
+                var result = validator.Validate(token, hardwareId, domain);
+
+                if (result.IsValid && result.License is not null)
+                {
+                    isValid = true;
+                    expiresAt = result.License.ExpiresAtUtc;
+
+                    if (result.License.Features is not null)
+                    {
+                        foreach (var f in result.License.Features)
+                        {
+                            features.Add(f);
+                        }
+                    }
+                }
+                else
+                {
+                    error = result.Error ?? "License validation failed.";
+                }
+            }
+            else
+            {
+                error = "License file or public key configuration is missing.";
+            }
+        }
+        catch (Exception ex)
+        {
+            error = $"License processing error: {ex.Message}";
+        }
+
+        // اکنون هر چهار متغیر به درستی در دسترس هستند
+        _snapshot = new LicenseSnapshot(features, isValid, error, expiresAt);
+    }
+
+    public LicenseSnapshot Current() => _snapshot;
+
+    public bool HasFeature(string feature) => _snapshot.IsValid && _snapshot.Features.Contains(feature);
 }
+
 public sealed class MockAuthenticationService : IAuthenticationService
 {
     private static readonly MockUser[] Users =

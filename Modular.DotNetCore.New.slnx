@@ -7,5 +7,6 @@
   <Project Path="Modular.Application/Modular.Application.csproj" />
   <Project Path="Modular.Core/Modular.Core.csproj" />
   <Project Path="Modular.Infrastructure/Modular.Infrastructure.csproj" />
+  <Project Path="Modular.Web.LicenseGenerator/Modular.Web.LicenseGenerator.csproj" Id="ef10d190-9164-4ea3-83e8-de7c147e4e36" />
   <Project Path="Modular.Web/Modular.Web.csproj" />
 </Solution>
