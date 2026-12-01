@@ -1,6 +1,7 @@
 #nullable enable
 
 using Modular.Application.Abstractions;
+using Modular.Application.Licensing.Contracts;
 using Modular.Core.Common;
 using Modular.Core.Enums;
 

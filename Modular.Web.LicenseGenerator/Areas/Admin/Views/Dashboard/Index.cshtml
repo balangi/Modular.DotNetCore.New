@@ -1,0 +1,101 @@
+﻿@model Modular.Web.LicenseGenerator.Areas.Admin.Controllers.AdminDashboardViewModel
+@{
+    ViewData["Title"] = "داشبورد مدیریت ادمین";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">داشبورد ادمین مرکزی</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item active">خلاصه وضعیت سیستم و لایسنس‌ها</li>
+    </ol>
+
+    <!-- کارت‌های آماری -->
+    <div class="row">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-primary text-white mb-4">
+                <div class="card-body">کل لایسنس‌ها: @Model.TotalLicenses</div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a class="small text-white stretched-link" asp-controller="Licenses" asp-action="Index">مشاهده جزئیات</a>
+                    <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-success text-white mb-4">
+                <div class="card-body">لایسنس‌های فعال: @Model.ActiveLicenses</div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a class="small text-white stretched-link" asp-controller="Licenses" asp-action="Index">مشاهده جزئیات</a>
+                    <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-danger text-white mb-4">
+                <div class="card-body">لایسنس‌های منقضی/باطل: @Model.ExpiredLicenses</div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a class="small text-white stretched-link" asp-controller="Licenses" asp-action="Index">مشاهده جزئیات</a>
+                    <div class="small text-white"><i class="fas fa-angle-right"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-warning text-dark mb-4">
+                <div class="card-body">ماژول‌های ثبت‌شده: @Model.TotalModules</div>
+                <div class="card-footer d-flex align-items-center justify-content-between">
+                    <a class="small text-dark stretched-link" asp-controller="ModuleManagement" asp-action="Index">مدیریت ماژول‌ها</a>
+                    <div class="small text-dark"><i class="fas fa-angle-right"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- جدول آخرین لایسنس‌های صادر شده -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-table me-1"></i> آخرین لایسنس‌های صادر شده در سامانه
+        </div>
+        <div class="card-body">
+            <table class="table table-bordered table-striped">
+                <thead>
+                    <tr>
+                        <th>کلید / شماره</th>
+                        <th>مشتری</th>
+                        <th>نوع محصول</th>
+                        <th>تاریخ صدور</th>
+                        <th>وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.RecentLicenses != null && Model.RecentLicenses.Any())
+                    {
+                        @foreach (var lic in Model.RecentLicenses)
+                        {
+                            <tr>
+                                <td><code>@lic.LicenseKey</code></td>
+                                <td>@lic.CustomerName</td>
+                                <td>@lic.ProductType</td>
+                                <td>@lic.IssuedDate.ToString("yyyy/MM/dd")</td>
+                                <td>
+                                    @if (lic.Status == Modular.Core.Enums.LicenseStatus.Active)
+                                    {
+                                        <span class="badge bg-success">فعال</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">@lic.Status</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center text-muted">هیچ لایسنس فعالی ثبت نشده است.</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

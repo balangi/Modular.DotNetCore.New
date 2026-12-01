@@ -1,0 +1,31 @@
+﻿@model Modular.Web.LicenseGenerator.Areas.Admin.Controllers.CustomerEditModel
+
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label">نام و نام خانوادگی مخاطب</label>
+        <input asp-for="Name" class="form-control" required />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="CompanyName" class="form-label">نام شرکت / سازمان</label>
+        <input asp-for="CompanyName" class="form-control" />
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <label asp-for="NationalId" class="form-label">شناسه ملی / کد اقتصادی</label>
+        <input asp-for="NationalId" class="form-control" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="PhoneNumber" class="form-label">تلفن همراه</label>
+        <input asp-for="PhoneNumber" class="form-control" />
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Email" class="form-label">پست الکترونیک (ایمیل)</label>
+    <input asp-for="Email" type="email" class="form-control" />
+</div>

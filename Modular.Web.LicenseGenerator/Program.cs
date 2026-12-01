@@ -1,46 +1,63 @@
-using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Modular.Web.LicenseGenerator.Data;
+using Modular.Application.Licensing.Contracts;
+using Modular.Infrastructure.Licensing;
+using Modular.Infrastructure.Payments;
+using Modular.Infrastructure.Persistence;
+using Modular.Infrastructure.Quotas;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
-builder.Services.AddDatabaseDeveloperPageExceptionFilter();
+// ۱. ثبت پایگاه داده سامانه مرکزی لایسنس
+builder.Services.AddDbContext<LicenseGeneratorDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-builder.Services.AddDefaultIdentity<IdentityUser>(options => options.SignIn.RequireConfirmedAccount = true)
-    .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.AddControllersWithViews();
+// ۲. ثبت سرویس‌های رمزنگاری و صدور لایسنس ECDSA
+builder.Services.AddSingleton<ILicenseTokenSigner>(sp =>
+{
+    var config = sp.GetRequiredService<IConfiguration>();
+    var privateKey = config["Licensing:PrivateKeyPem"] ?? throw new InvalidOperationException("Licensing:PrivateKeyPem is missing.");
+    var publicKey = config["Licensing:PublicKeyPem"];
+    return new EcdsaLicenseTokenSigner(privateKey, publicKey);
+});
+
+builder.Services.AddScoped<ILicenseIssuerService, LicenseIssuerService>();
+
+// ۳. ثبت سرویس درگاه پرداخت زرین‌پال و HttpClient اختصاصی
+builder.Services.AddHttpClient<IPaymentGatewayService, ZarinPalPaymentGateway>();
+
+// ۴. ثبت سرویس اعتبارسنجی و ردیابی سهمیه‌ها (Quota)
+builder.Services.AddScoped<IQuotaValidatorService, QuotaValidatorService>();
+
+// ۵. افزودن کنترلرها و ویوها (MVC & API)
+builder.Services.AddControllersWithViews()
+    .AddRazorRuntimeCompilation();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseMigrationsEndPoint();
-}
-else
+// ۶. تنظیم پایپ‌لاین درخواست‌های HTTP
+if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
+
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapStaticAssets();
+// ۷. ثبت روتینگ مپینگ کنترلرها و APIها
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
+    pattern: "{controller=Account}/{action=Login}/{id?}");
 
-app.MapRazorPages()
-   .WithStaticAssets();
+app.MapControllers(); // برای پشتیبانی از APIهای [ApiController] مثل LicenseSyncController
 
 app.Run();

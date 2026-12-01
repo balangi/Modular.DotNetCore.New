@@ -1,0 +1,36 @@
+﻿@model Modular.Web.LicenseGenerator.Areas.Admin.Controllers.PlanEditModel
+
+<div asp-validation-summary="All" class="text-danger mb-3"></div>
+<input type="hidden" asp-for="Id" />
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label">نام پلن</label>
+        <input asp-for="Name" class="form-control" required />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Code" class="form-label">کدتاگ یکتا (مثلاً ENT-YEARLY)</label>
+        <input asp-for="Code" class="form-control" required />
+    </div>
+</div>
+
+<div class="row mb-3">
+    <div class="col-md-6">
+        <label asp-for="Price" class="form-label">قیمت (تومان)</label>
+        <input asp-for="Price" type="number" step="1000" class="form-control" required />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DurationDays" class="form-label">مدت اعتبار (به روز)</label>
+        <input asp-for="DurationDays" type="number" class="form-control" required />
+    </div>
+</div>
+
+<div class="mb-3">
+    <label asp-for="Description" class="form-label">توضیحات</label>
+    <textarea asp-for="Description" class="form-control" rows="3"></textarea>
+</div>
+
+<div class="mb-3 form-check">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label">پلن فعال است</label>
+</div>

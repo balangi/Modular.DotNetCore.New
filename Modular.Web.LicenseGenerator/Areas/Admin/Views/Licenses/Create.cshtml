@@ -1,0 +1,67 @@
+﻿@model Modular.Web.LicenseGenerator.Areas.Admin.Controllers.LicenseCreateModel
+@{
+    ViewData["Title"] = "صدور لایسنس جدید";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">صدور لایسنس دیجیتال جدید</h1>
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a asp-action="Index">لایسنس‌ها</a></li>
+        <li class="breadcrumb-item active">صدور جدید</li>
+    </ol>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="CustomerName" class="form-label">نام مشتری / سازمان</label>
+                        <input asp-for="CustomerName" class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="NationalId" class="form-label">شناسه ملی / کد اقتصادی</label>
+                        <input asp-for="NationalId" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="ProductCode" class="form-label">کد محصول / نسخه (مثلاً EnterpriseAccounting یا SportsFederation)</label>
+                        <input asp-for="ProductCode" class="form-control" required />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="LicenseType" class="form-label">نوع لایسنس</label>
+                        <input asp-for="LicenseType" class="form-control" value="Commercial" />
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label asp-for="IssuedAtUtc" class="form-label">تاریخ صدور</label>
+                        <input asp-for="IssuedAtUtc" type="datetime-local" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ExpiresAtUtc" class="form-label">تاریخ انقضا</label>
+                        <input asp-for="ExpiresAtUtc" type="datetime-local" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="AllowedModules" class="form-label">ماژول‌های مجاز (جدا شده با کاما، مثلاً: Accounting,Reports)</label>
+                    <input asp-for="AllowedModules" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Features" class="form-label">ویژگی‌های خاص / قابلیت‌های قفل‌شده (جدا شده با کاما)</label>
+                    <input asp-for="Features" class="form-control" />
+                </div>
+
+                <button type="submit" class="btn btn-success">تایید و امضای دیجیتال لایسنس</button>
+                <a asp-action="Index" class="btn btn-secondary">بازگشت</a>
+            </form>
+        </div>
+    </div>
+</div>

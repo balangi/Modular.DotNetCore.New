@@ -1,0 +1,46 @@
+@model Modular.Web.LicenseGenerator.Areas.Admin.Controllers.CustomerDetailsViewModel
+@{ ViewData["Title"] = "جزئیات مشتری"; }
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">جزئیات مشتری: @Model.Customer.Name</h1>
+    <div class="card mb-4">
+        <div class="card-header"><i class="fas fa-user me-1"></i> اطلاعات پروفایل</div>
+        <div class="card-body">
+            <p><strong>شرکت/سازمان:</strong> @(Model.Customer.CompanyName ?? "-")</p>
+            <p><strong>شناسه ملی:</strong> @(Model.Customer.NationalId ?? "-")</p>
+            <p><strong>تلفن:</strong> @(Model.Customer.PhoneNumber ?? "-")</p>
+            <p><strong>ایمیل:</strong> @(Model.Customer.Email ?? "-")</p>
+            <a asp-action="Edit" asp-route-id="@Model.Customer.Id" class="btn btn-warning btn-sm">ویرایش اطلاعات</a>
+            <a asp-action="Index" class="btn btn-secondary btn-sm">بازگشت به فهرست</a>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header"><i class="fas fa-key me-1"></i> لایسنس‌های صادر شده برای این مشتری</div>
+        <div class="card-body">
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>شماره لایسنس</th>
+                        <th>نوع محصول</th>
+                        <th>تاریخ صدور</th>
+                        <th>تاریخ انقضا</th>
+                        <th>وضعیت</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var lic in Model.Licenses)
+                    {
+                        <tr>
+                            <td><code>@lic.LicenseKey</code></td>
+                            <td>@lic.ProductType</td>
+                            <td>@lic.IssuedDate.ToString("yyyy/MM/dd")</td>
+                            <td>@(lic.ExpiryDate?.ToString("yyyy/MM/dd") ?? "دائمی")</td>
+                            <td>@lic.Status</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

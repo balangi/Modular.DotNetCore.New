@@ -1,0 +1,18 @@
+﻿@model Modular.Web.LicenseGenerator.Areas.Admin.Controllers.CustomerEditModel
+@{
+    ViewData["Title"] = "ویرایش مشتری";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">ویرایش اطلاعات مشتری</h1>
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Edit" asp-route-id="@Model.Id" method="post">
+                @Html.AntiForgeryToken()
+                <partial name="_CustomerForm" model="Model" />
+                <button type="submit" class="btn btn-primary">به‌روزرسانی</button>
+                <a asp-action="Index" class="btn btn-secondary">بازگشت</a>
+            </form>
+        </div>
+    </div>
+</div>

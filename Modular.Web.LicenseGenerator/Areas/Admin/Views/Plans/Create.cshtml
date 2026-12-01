@@ -1,0 +1,18 @@
+﻿@model Modular.Web.LicenseGenerator.Areas.Admin.Controllers.PlanEditModel
+@{
+    ViewData["Title"] = "ایجاد پلن جدید";
+}
+
+<div class="container-fluid px-4">
+    <h1 class="mt-4">تعریف پلن جدید</h1>
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+                <partial name="_PlanForm" model="Model" />
+                <button type="submit" class="btn btn-success">ثبت و ذخیره</button>
+                <a asp-action="Index" class="btn btn-secondary">بازگشت</a>
+            </form>
+        </div>
+    </div>
+</div>

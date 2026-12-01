@@ -1,7 +1,7 @@
 #nullable enable
 using Modular.Application.Abstractions;
 
-namespace Modular.Application.Licensing;
+namespace Modular.Application.Licensing.Contracts;
 
 /// <summary>Host/infrastructure implementation should perform cryptographic signature verification.</summary>
 public interface ILicenseValidator
