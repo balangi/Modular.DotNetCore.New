@@ -1,12 +1,21 @@
 <Solution>
-  <Folder Name="/Modules/">
-    <Project Path="Modules/Accounting/Modular.Modules.Accounting.csproj" />
-    <Project Path="Modules/FederationManagement/Modular.Modules.FederationManagement.csproj" />
-    <Project Path="Modules/IdentityManagement/Modular.Modules.Identity.csproj" />
+  <Folder Name="/Modular Modules/">
+    <Project Path="Modular Modules/Accounting/Modular.Modules.Accounting.csproj" />
+    <Project Path="Modular Modules/FederationManagement/Modular.Modules.FederationManagement.csproj" />
+    <Project Path="Modular Modules/IdentityManagement/Modular.Modules.Identity.csproj" />
+    <Project Path="Modular Modules/LicenseManagement/Modular.Modules.License.csproj" />
+    <Project Path="Modular Modules/ModuleManagement/Modular.Modules.Management.csproj" />
   </Folder>
-  <Project Path="Modular.Application/Modular.Application.csproj" />
-  <Project Path="Modular.Core/Modular.Core.csproj" />
-  <Project Path="Modular.Infrastructure/Modular.Infrastructure.csproj" />
-  <Project Path="Modular.Web.LicenseGenerator/Modular.Web.LicenseGenerator.csproj" Id="ef10d190-9164-4ea3-83e8-de7c147e4e36" />
-  <Project Path="Modular.Web/Modular.Web.csproj" />
+  <Folder Name="/Modular Web/">
+    <Project Path="Modular Web/Modular.Application/Modular.Application.csproj" />
+    <Project Path="Modular Web/Modular.Core/Modular.Core.csproj" />
+    <Project Path="Modular Web/Modular.Infrastructure/Modular.Infrastructure.csproj" />
+    <Project Path="Modular Web/Modular.Web/Modular.Web.csproj" />
+  </Folder>
+  <Folder Name="/Web License Generator/">
+    <Project Path="Web License Generator/Modular.Web.Application/Modular.Web.Application.csproj" />
+    <Project Path="Web License Generator/Modular.Web.Core/Modular.Web.Core.csproj" />
+    <Project Path="Web License Generator/Modular.Web.Infrastructure/Modular.Web.Infrastructure.csproj" />
+    <Project Path="Web License Generator/Modular.Web.LicenseGenerator/Modular.Web.LicenseGenerator.csproj" />
+  </Folder>
 </Solution>
