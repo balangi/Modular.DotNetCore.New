@@ -7,11 +7,3 @@ public enum LicenseProductType
     Federation, 
     Custom
 }
-
-public enum LicenseStatus
-{
-    Pending, 
-    Active, 
-    Expired, 
-    Revoked
-}

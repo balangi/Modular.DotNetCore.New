@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Modular.Web.Core.Licensing;
 
 namespace Modular.Web.Infrastructure.Persistence.Configurations;
 

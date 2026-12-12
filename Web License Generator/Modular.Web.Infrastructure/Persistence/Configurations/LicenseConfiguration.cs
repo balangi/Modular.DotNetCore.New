@@ -5,9 +5,9 @@ using Modular.Web.Core.Licensing;
 
 namespace Modular.Web.Infrastructure.Persistence.Configurations;
 
-public sealed class LicenseConfiguration : IEntityTypeConfiguration<License>
+public sealed class LicenseConfiguration : IEntityTypeConfiguration<LicenseEntity>
 {
-    public void Configure(EntityTypeBuilder<License> builder)
+    public void Configure(EntityTypeBuilder<LicenseEntity> builder)
     {
         builder.ToTable("Licenses");
         builder.HasKey(x => x.Id);

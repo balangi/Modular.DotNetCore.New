@@ -1,7 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Modular.Infrastructure.Licensing.Generator;
-using Modular.Infrastructure.Persistence;
+using Modular.Web.Infrastructure.Licensing.Generator;
+using Modular.Web.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace Modular.Web.Controllers.Api;

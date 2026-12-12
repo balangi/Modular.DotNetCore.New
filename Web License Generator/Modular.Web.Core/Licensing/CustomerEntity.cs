@@ -2,11 +2,11 @@
 
 namespace Modular.Web.Core.Licensing;
 
-public sealed class Customer
+public sealed class CustomerEntity
 {
-    private Customer() { } // سازنده خصوصی برای EF Core
+    private CustomerEntity() { } // سازنده خصوصی برای EF Core
 
-    public Customer(Guid id, string name, string? nationalId, string? email, string? phoneNumber, string? companyName)
+    public CustomerEntity(Guid id, string name, string? nationalId, string? email, string? phoneNumber, string? companyName)
     {
         if (id == Guid.Empty) throw new ArgumentException("Customer id cannot be empty.", nameof(id));
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Customer name is required.", nameof(name));

@@ -42,5 +42,5 @@ public sealed class AdminDashboardViewModel
     public int ActiveLicenses { get; set; }
     public int ExpiredLicenses { get; set; }
     public int TotalModules { get; set; }
-    public List<Core.Licensing.License> RecentLicenses { get; set; } = [];
+    public List<Core.Licensing.LicenseEntity> RecentLicenses { get; set; } = [];
 }

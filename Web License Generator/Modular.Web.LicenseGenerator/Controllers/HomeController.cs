@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Modular.Application.Abstractions;
-using Modular.Infrastructure.Licensing.Generator;
+using Modular.Web.Application.Abstractions;
+using Modular.Web.Infrastructure.Licensing.Generator;
 using Modular.Web.LicenseGenerator.Models;
 using System.Diagnostics;
 

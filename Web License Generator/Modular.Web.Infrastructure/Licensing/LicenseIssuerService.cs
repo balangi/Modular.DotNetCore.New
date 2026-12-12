@@ -5,11 +5,9 @@ using Modular.Web.Infrastructure.Persistence;
 
 namespace Modular.Web.Infrastructure.Licensing;
 
-public sealed class LicenseIssuerService(
-    LicenseGeneratorDbContext dbContext,
-    ILicenseTokenSigner tokenSigner) : ILicenseIssuerService
+public sealed class LicenseIssuerService(LicenseGeneratorDbContext dbContext, ILicenseTokenSigner tokenSigner) : ILicenseIssuerService
 {
-    public async Task<License> IssueLicenseAfterPaymentAsync(Guid orderId, CancellationToken cancellationToken = default)
+    public async Task<LicenseEntity> IssueLicenseAfterPaymentAsync(Guid orderId, CancellationToken cancellationToken = default)
     {
         var order = await dbContext.Orders
             .Include(o => o.Customer)

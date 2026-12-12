@@ -5,10 +5,10 @@ namespace Modular.Web.Core.Licensing;
 /// <summary>
 /// Represents an issued license and the features it grants.
 /// </summary>
-public sealed class License
+public sealed class LicenseEntity
 {
 
-    public License(
+    public LicenseEntity(
         Guid id,
         LicenseType licenseType,
         DateTimeOffset? expiryDate,

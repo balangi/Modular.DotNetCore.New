@@ -4,9 +4,9 @@ using Modular.Web.Core.Licensing;
 
 namespace Modular.Web.Infrastructure.Persistence.Configurations;
 
-public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
+public sealed class CustomerConfiguration : IEntityTypeConfiguration<CustomerEntity>
 {
-    public void Configure(EntityTypeBuilder<Customer> builder)
+    public void Configure(EntityTypeBuilder<CustomerEntity> builder)
     {
         builder.ToTable("Customers");
         builder.HasKey(c => c.Id);

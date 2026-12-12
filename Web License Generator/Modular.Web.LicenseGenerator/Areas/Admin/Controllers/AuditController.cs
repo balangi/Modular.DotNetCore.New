@@ -75,7 +75,7 @@ public sealed class LicensesController(
             return View(model);
         }
 
-        var entity = new Core.Licensing.License
+        var entity = new Core.Licensing.LicenseEntity
         {
             Id = licenseId,
             LicenseKey = $"LIC-{licenseId.ToString()[..8].ToUpper()}",
