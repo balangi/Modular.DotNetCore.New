@@ -20,7 +20,7 @@ public sealed class LicenseIssuerService(LicenseGeneratorDbContext dbContext, IL
         }
 
         var existingLicense = await dbContext.Licenses
-            .FirstOrDefaultAsync(l => l.CustomerId == order.CustomerId && l.Status == Core.Enums.LicenseStatus.Active, cancellationToken);
+            .FirstOrDefaultAsync(l => l.CustomerId == order.CustomerId && l.Status == LicenseStatus.Active, cancellationToken);
 
         if (existingLicense != null)
         {
