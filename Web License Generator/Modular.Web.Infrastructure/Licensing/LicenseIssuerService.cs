@@ -1,6 +1,9 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿#nullable enable
+using Microsoft.EntityFrameworkCore;
 using Modular.Web.Application.Licensing.Contracts;
+using Modular.Web.Core.Enums;
 using Modular.Web.Core.Licensing;
+using Modular.Web.Infrastructure.Licensing.Generator;
 using Modular.Web.Infrastructure.Persistence;
 
 namespace Modular.Web.Infrastructure.Licensing;
@@ -14,13 +17,13 @@ public sealed class LicenseIssuerService(LicenseGeneratorDbContext dbContext, IL
             .FirstOrDefaultAsync(o => o.Id == orderId, cancellationToken)
             ?? throw new InvalidOperationException($"Order {orderId} not found.");
 
-        if (order.Status != OrderStatus.Paid)
+        if (order.Status != LicenseOrderStatus.Paid)
         {
             throw new InvalidOperationException("Cannot issue license for an unpaid order.");
         }
 
         var existingLicense = await dbContext.Licenses
-            .FirstOrDefaultAsync(l => l.CustomerId == order.CustomerId && l.Status == LicenseStatus.Active, cancellationToken);
+            .FirstOrDefaultAsync(l => l.CustomerId == order.CustomerId && l.Status == "Active", cancellationToken);
 
         if (existingLicense != null)
         {
@@ -28,36 +31,37 @@ public sealed class LicenseIssuerService(LicenseGeneratorDbContext dbContext, IL
         }
 
         var licenseId = Guid.NewGuid();
-        var expiresAt = DateTimeOffset.UtcNow.AddYears(1); // اعتبار یکساله پیش‌فرض
+        var expiresAt = DateTimeOffset.UtcNow.AddYears(1); // اعتبار یک‌ساله پیش‌فرض
+        var licenseNumber = $"LIC-{DateTime.UtcNow:yyyyMM}-{Guid.NewGuid().ToString("N")[..6].ToUpper()}";
 
-        var payload = new LicensePayload(
-            LicenseId: licenseId.ToString(),
-            HardwareId: null,
-            Domain: null,
-            ExpiresAtUtc: expiresAt,
-            Features: ["CoreModule", "AdvancedReporting", order.PlanCode],
-            QuotaLimits: new Dictionary<string, int> { { "MaxUsers", 20 }, { "MaxTransactions", 5000 } }
-        );
-
-        string signedToken = tokenSigner.SignTokenPayload(payload);
-
-        var licenseEntity = new LicenseEntity
+        var payload = new LicensePayload
         {
-            Id = licenseId,
-            CustomerId = order.CustomerId,
-            LicenseNumber = $"LIC-{DateTime.UtcNow:yyyyMM}-{Guid.NewGuid():N[..6].ToUpper()}",
-            LicenseTokenRaw = signedToken,
-            EditionType = order.PlanCode.Contains("Accounting") ? Core.Enums.EditionType.Accounting : Core.Enums.EditionType.FederationTT,
-            Status = Core.Enums.LicenseStatus.Active,
+            LicenseId = licenseId,
+            ProductCode = order.PlanCode,
+            CustomerName = order.Customer?.FullName ?? "Customer",
+            LicenseType = "Standard",
             IssuedAtUtc = DateTimeOffset.UtcNow,
-            ExpiresAtUtc = expiresAt
+            ExpiresAtUtc = expiresAt,
+            Features = ["CoreModule", "AdvancedReporting", order.PlanCode]
         };
 
-        dbContext.Licenses.Add(licenseEntity);
+        string signedToken = tokenSigner.SignTokenPayload(payload);
+        string editionType = order.PlanCode.Contains("Accounting", StringComparison.OrdinalIgnoreCase) ? "Accounting" : "FederationTT";
 
-        // ثبت سهمیه‌های اولیه در جدول پیگیری
-        dbContext.QuotaTrackings.Add(new QuotaTrackingEntity { LicenseId = licenseId, MetricKey = "MaxUsers", MaxAllowed = 20, CurrentUsage = 0 });
-        dbContext.QuotaTrackings.Add(new QuotaTrackingEntity { LicenseId = licenseId, MetricKey = "MaxTransactions", MaxAllowed = 5000, CurrentUsage = 0 });
+        // استفاده از سازنده استاندارد Entity برای مقداردهی ایمن و جلوگیری از خطای Read-Only
+        var licenseEntity = new LicenseEntity(
+            id: licenseId,
+            customerId: order.CustomerId,
+            licenseNumber: licenseNumber,
+            licenseTokenRaw: signedToken,
+            editionType: editionType,
+            status: "Active",
+            issuedDate: DateTimeOffset.UtcNow,
+            expiryDate: expiresAt,
+            customerName: order.Customer?.FullName
+        );
+
+        dbContext.Licenses.Add(licenseEntity);
 
         await dbContext.SaveChangesAsync(cancellationToken);
         return licenseEntity;
@@ -68,7 +72,7 @@ public sealed class LicenseIssuerService(LicenseGeneratorDbContext dbContext, IL
         var license = await dbContext.Licenses.FindAsync(new object[] { licenseId }, cancellationToken);
         if (license == null) return false;
 
-        license.Status = Core.Enums.LicenseStatus.Revoked;
+        license.Revoke();
         await dbContext.SaveChangesAsync(cancellationToken);
         return true;
     }
