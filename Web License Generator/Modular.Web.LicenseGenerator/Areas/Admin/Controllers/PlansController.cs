@@ -1,6 +1,6 @@
 ﻿#nullable enable
 
-using global::Modular.Infrastructure.Persistence;
+using global::Modular.Web.Infrastructure.Persistence;
 
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;

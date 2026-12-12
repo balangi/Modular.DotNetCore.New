@@ -1,6 +1,12 @@
-﻿using Microsoft.Extensions.Configuration;
-using Modular.Web.Application.Licensing.Contracts;
+﻿#nullable enable
+using System;
+using System.Net.Http;
+using System.Net.Http.Json;
 using System.Text.Json.Serialization;
+using System.Threading;
+using System.Threading.Tasks;
+using Microsoft.Extensions.Configuration;
+using Modular.Web.Application.Licensing.Contracts;
 
 namespace Modular.Web.Infrastructure.Payments;
 
@@ -41,7 +47,6 @@ public sealed class ZarinPalPaymentGateway(HttpClient httpClient, IConfiguration
             var errorCode = result?.Errors?.Code?.ToString() ?? "Unknown";
             return new PaymentRequestResult(false, string.Empty, $"ZarinPal request failed with error code: {errorCode}");
         }
-        //using var scope = ...; // handled by using HttpClient lifecycle
         catch (Exception ex)
         {
             return new PaymentRequestResult(false, string.Empty, $"Payment connection exception: {ex.Message}");
@@ -95,20 +100,20 @@ public sealed class ZarinPalPaymentGateway(HttpClient httpClient, IConfiguration
 
     private sealed class ZarinPalData
     {
-        [JsonPropertyName("code")] public int Code { get; set; }
+        [JsonPropertyName("code")] public int? Code { get; set; }
         [JsonPropertyName("authority")] public string? Authority { get; set; }
     }
 
     private sealed class ZarinPalVerifyData
     {
-        [JsonPropertyName("code")] public int Code { get; set; }
+        [JsonPropertyName("code")] public int? Code { get; set; }
         [JsonPropertyName("ref_id")] public long RefId { get; set; }
         [JsonPropertyName("card_pan")] public string? CardPan { get; set; }
     }
 
     private sealed class ZarinPalError
     {
-        [JsonPropertyName("code")] public int Code { get; set; }
+        [JsonPropertyName("code")] public int? Code { get; set; }
         [JsonPropertyName("message")] public string? Message { get; set; }
     }
 }

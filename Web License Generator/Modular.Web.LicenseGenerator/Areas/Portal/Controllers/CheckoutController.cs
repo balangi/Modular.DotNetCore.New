@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Modular.Web.LicenseGenerator.Areas.Portal.ViewModels;
+using Modular.Web.LicenseGenerator.ViewModels;
 
 namespace Modular.Web.LicenseGenerator.Areas.Portal.Controllers;
 

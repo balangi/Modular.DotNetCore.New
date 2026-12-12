@@ -1,7 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Modular.Infrastructure.Licensing.Generator;
+using Modular.Web.Infrastructure.Licensing.Generator;
 using Microsoft.EntityFrameworkCore;
+using Modular.Web.Infrastructure.Persistence;
+using Modular.Web.Core.Licensing;
+using Modular.Web.LicenseGenerator.ViewModels;
 
 namespace Modular.Web.LicenseGenerator.Areas.Admin.Controllers;
 
@@ -27,7 +30,7 @@ public sealed class LicensesController(
     [HttpGet]
     public IActionResult Create()
     {
-        var model = new LicenseCreateModel
+        var model = new LicenseCreateViewModel
         {
             IssuedAtUtc = DateTimeOffset.UtcNow,
             ExpiresAtUtc = DateTimeOffset.UtcNow.AddYears(1)
@@ -38,7 +41,7 @@ public sealed class LicensesController(
     // POST: /Admin/Licenses/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(LicenseCreateModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(LicenseCreateViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
@@ -75,7 +78,7 @@ public sealed class LicensesController(
             return View(model);
         }
 
-        var entity = new Core.Licensing.LicenseEntity
+        var entity = new LicenseEntity
         {
             Id = licenseId,
             LicenseKey = $"LIC-{licenseId.ToString()[..8].ToUpper()}",
@@ -106,17 +109,4 @@ public sealed class LicensesController(
         }
         return RedirectToAction(nameof(Index));
     }
-}
-
-public sealed class LicenseCreateModel
-{
-    public string ProductCode { get; set; } = "EnterpriseAccounting";
-    public string CustomerName { get; set; } = string.Empty;
-    public string? NationalId { get; set; }
-    public string LicenseType { get; set; } = "Commercial";
-    public DateTimeOffset IssuedAtUtc { get; set; }
-    public DateTimeOffset ExpiresAtUtc { get; set; }
-    public string? AllowedModuleTypes { get; set; }
-    public string? AllowedModules { get; set; }
-    public string? Features { get; set; }
 }

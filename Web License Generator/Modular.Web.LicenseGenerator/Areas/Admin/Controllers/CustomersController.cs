@@ -1,9 +1,10 @@
 ﻿#nullable enable
-using global::Modular.Infrastructure.Persistence;
+using global::Modular.Web.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Modular.Core.Licensing;
+using Modular.Web.Core.Licensing;
+using Modular.Web.LicenseGenerator.ViewModels;
 
 namespace Modular.Web.LicenseGenerator.Areas.Admin.Controllers;
 
@@ -26,20 +27,20 @@ public sealed class CustomersController(LicenseGeneratorDbContext dbContext) : C
     [HttpGet]
     public IActionResult Create()
     {
-        return View(new CustomerEditModel());
+        return View(new CustomerEditViewModel());
     }
 
     // POST: /Admin/Customers/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(CustomerEditModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(CustomerEditViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
             return View(model);
         }
 
-        var customer = new Customer(
+        var customer = new CustomerEntity(
             id: Guid.NewGuid(),
             name: model.Name,
             nationalId: model.NationalId,
@@ -64,10 +65,10 @@ public sealed class CustomersController(LicenseGeneratorDbContext dbContext) : C
             return NotFound();
         }
 
-        var model = new CustomerEditModel
+        var model = new CustomerEditViewModel
         {
             Id = customer.Id,
-            Name = customer.Name,
+            Name = customer.FullName,
             NationalId = customer.NationalId,
             Email = customer.Email,
             PhoneNumber = customer.PhoneNumber,
@@ -80,7 +81,7 @@ public sealed class CustomersController(LicenseGeneratorDbContext dbContext) : C
     // POST: /Admin/Customers/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(Guid id, CustomerEditModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Edit(Guid id, CustomerEditViewModel model, CancellationToken cancellationToken)
     {
         if (id != model.Id)
         {
@@ -127,20 +128,4 @@ public sealed class CustomersController(LicenseGeneratorDbContext dbContext) : C
 
         return View(viewModel);
     }
-}
-
-public sealed class CustomerEditModel
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public string? NationalId { get; set; }
-    public string? Email { get; set; }
-    public string? PhoneNumber { get; set; }
-    public string? CompanyName { get; set; }
-}
-
-public sealed class CustomerDetailsViewModel
-{
-    public Customer Customer { get; set; } = null!;
-    public List<License> Licenses { get; set; } = [];
 }

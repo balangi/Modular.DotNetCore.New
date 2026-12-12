@@ -1,4 +1,6 @@
 #nullable enable
+using Modular.Web.Core.Enums;
+
 namespace Modular.Web.Core.Licensing;
 
 public sealed class LicenseEntity
@@ -51,7 +53,7 @@ public sealed class LicenseEntity
     public string EditionType { get; private set; } = string.Empty;
     public string ProductType { get; private set; } = string.Empty;
     public string LicenseTokenRaw { get; private set; } = string.Empty;
-    public string Status { get; private set; } = string.Empty;
+    public LicenseStatus Status { get; private set; } = LicenseStatus.Active;
     public string? TargetDomain { get; private set; }
     public string? HardwareId { get; private set; }
     public string CustomerName { get; private set; } = string.Empty;
@@ -61,10 +63,10 @@ public sealed class LicenseEntity
     public bool IsActive { get; private set; } = true;
 
     // متدهای عمومی برای تغییر وضعیت و به‌روزرسانی (جهت رفع خطای Read-Only بودن)
-    public void SetStatus(string newStatus)
+    public void SetStatus(LicenseStatus newStatus)
     {
         if (string.IsNullOrWhiteSpace(newStatus)) return;
-        Status = newStatus.Trim();
+        Status = newStatus;
         IsActive = !Status.Equals("Revoked", StringComparison.OrdinalIgnoreCase) &&
                    !Status.Equals("Expired", StringComparison.OrdinalIgnoreCase);
     }
@@ -72,7 +74,7 @@ public sealed class LicenseEntity
     public void Revoke()
     {
         IsActive = false;
-        Status = "Revoked";
+        Status = LicenseStatus.Revoked;
     }
 
     public void UpdateToken(string tokenRaw, string? signature = null)
