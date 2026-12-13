@@ -1,4 +1,9 @@
+using System;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Modular.Web.Application.Licensing.Contracts;
 using Modular.Web.Application.Quota.Contracts;
 using Modular.Web.Infrastructure.Licensing;
@@ -29,9 +34,8 @@ builder.Services.AddHttpClient<IPaymentGatewayService, ZarinPalPaymentGateway>()
 // ۴. ثبت سرویس اعتبارسنجی و ردیابی سهمیه‌ها (Quota)
 builder.Services.AddScoped<IQuotaValidatorService, QuotaValidatorService>();
 
-// ۵. افزودن کنترلرها و ویوها (MVC & API)
-builder.Services.AddControllersWithViews()
-    .AddRazorRuntimeCompilation();
+// ۵. افزودن کنترلرها و ویوها (MVC & API) - رفع CS1061 با استانداردسازی تعریف کنترلرها
+builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
