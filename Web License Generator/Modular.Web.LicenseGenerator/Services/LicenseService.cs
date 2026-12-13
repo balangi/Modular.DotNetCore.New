@@ -1,5 +1,5 @@
 ﻿
-using Modular.Infrastructure.Runtime.Licensing;
+using Modular.Web.Infrastructure.Runtime.Licensing;
 using System.Security.Cryptography;
 using System.Text.Json;
 

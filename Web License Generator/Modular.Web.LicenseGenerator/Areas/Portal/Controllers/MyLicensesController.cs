@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Modular.Application.Abstractions;
+using Modular.Web.Application.Abstractions;
 using System.Security.Claims;
 
 namespace Modular.Web.LicenseGenerator.Areas.Portal.Controllers;

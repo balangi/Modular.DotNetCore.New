@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Modular.Web.Core.Licensing;
 using Modular.Web.Infrastructure.Licensing.Generator;
+using Modular.Web.Infrastructure.Persistence;
 using Modular.Web.LicenseGenerator.ViewModels;
 
 namespace Modular.Web.LicenseGenerator.Areas.Admin.Controllers;

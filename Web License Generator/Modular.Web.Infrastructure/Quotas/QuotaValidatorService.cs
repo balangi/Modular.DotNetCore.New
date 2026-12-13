@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using Modular.Infrastructure.Quotas;
+using Modular.Web.Application.Quota.Contracts;
 using Modular.Web.Infrastructure.Persistence;
 
 namespace Modular.Web.Infrastructure.Quotas;

@@ -31,7 +31,7 @@
                     @foreach (var item in Model)
                     {
                         <tr>
-                            <td>@item.Name</td>
+                            <td>@item.FullName</td>
                             <td>@(item.CompanyName ?? "-")</td>
                             <td><code>@(item.NationalId ?? "-")</code></td>
                             <td>@(item.PhoneNumber ?? "-")</td>

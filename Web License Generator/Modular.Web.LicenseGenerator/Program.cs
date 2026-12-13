@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using Modular.Application.Licensing.Contracts;
-using Modular.Infrastructure.Licensing;
-using Modular.Infrastructure.Payments;
-using Modular.Infrastructure.Persistence;
-using Modular.Infrastructure.Quotas;
+using Modular.Web.Application.Licensing.Contracts;
+using Modular.Web.Infrastructure.Licensing;
+using Modular.Web.Infrastructure.Payments;
+using Modular.Web.Infrastructure.Persistence;
+using Modular.Web.Infrastructure.Quotas;
 
 var builder = WebApplication.CreateBuilder(args);
 

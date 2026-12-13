@@ -10,7 +10,7 @@ namespace Modular.Web.LicenseGenerator.Areas.Admin.Controllers;
 
 [Area("Admin")]
 [Authorize(Policy = "AdminOnly")]
-public sealed class LicensesController(
+public sealed class AuditController(
     LicenseGeneratorDbContext dbContext,
     IConfiguration configuration,
     ILogger<LicensesController> logger) : Controller
