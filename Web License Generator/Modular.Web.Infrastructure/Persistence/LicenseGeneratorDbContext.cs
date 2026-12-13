@@ -1,15 +1,17 @@
 #nullable enable
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using Modular.Web.Core.AccessControl;
 using Modular.Web.Core.Licensing;
 using Modular.Web.Core.Modules;
 using Modular.Web.Infrastructure.Identity;
 using Modular.Web.Infrastructure.Licensing;
+using Modular.Web.Infrastructure.Runtime.Identity;
 
 namespace Modular.Web.Infrastructure.Persistence;
 
 public sealed class LicenseGeneratorDbContext(DbContextOptions<LicenseGeneratorDbContext> options)
-    : DbContext(options), ILicenseGeneratorDbContext
+    : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>(options), ILicenseGeneratorDbContext
 {
     public DbSet<Plan> Plans => Set<Plan>();
     public DbSet<Module> Modules => Set<Module>();
@@ -26,7 +28,7 @@ public sealed class LicenseGeneratorDbContext(DbContextOptions<LicenseGeneratorD
     {
         base.OnModelCreating(modelBuilder);
 
-        // اعمال تمام Fluent API configurations از همین پوشه
+        // اعمال تمام کانفیگ‌های Fluent API
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(LicenseGeneratorDbContext).Assembly);
     }
 }

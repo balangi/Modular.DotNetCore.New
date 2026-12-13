@@ -3,8 +3,6 @@
     <Project Path="Modular Modules/Accounting/Modular.Modules.Accounting.csproj" />
     <Project Path="Modular Modules/FederationManagement/Modular.Modules.FederationManagement.csproj" />
     <Project Path="Modular Modules/IdentityManagement/Modular.Modules.Identity.csproj" />
-    <Project Path="Modular Modules/LicenseManagement/Modular.Modules.License.csproj" />
-    <Project Path="Modular Modules/ModuleManagement/Modular.Modules.Management.csproj" />
   </Folder>
   <Folder Name="/Modular Web/">
     <Project Path="Modular Web/Modular.Application/Modular.Application.csproj" />

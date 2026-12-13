@@ -24,8 +24,8 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<ProjectReference Include="..\..\Modular.Core\Modular.Core.csproj" />
-		<ProjectReference Include="..\..\Modular.Application\Modular.Application.csproj" />
-		<ProjectReference Include="..\..\Modular.Infrastructure\Modular.Infrastructure.csproj" />
+	  <ProjectReference Include="..\..\Modular Web\Modular.Application\Modular.Application.csproj" />
+	  <ProjectReference Include="..\..\Modular Web\Modular.Core\Modular.Core.csproj" />
+	  <ProjectReference Include="..\..\Modular Web\Modular.Infrastructure\Modular.Infrastructure.csproj" />
 	</ItemGroup>
 </Project>

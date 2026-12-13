@@ -1,4 +1,6 @@
 #nullable enable
+using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.DependencyInjection;
 using Modular.Modules.Contracts;
 using Modular.Modules.IdentityManagement.Application;
 
