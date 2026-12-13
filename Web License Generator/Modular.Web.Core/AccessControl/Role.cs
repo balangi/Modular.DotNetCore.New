@@ -1,7 +1,6 @@
 #nullable enable
 
 using Modular.Web.Core.Common;
-using Modular.Web.Core.AccessControl;
 
 namespace Modular.Web.Core.AccessControl;
 
@@ -10,10 +9,20 @@ public sealed class Role : Entity
     private readonly HashSet<Guid> _permissionIds = [];
     private readonly HashSet<Guid> _accessLevelIds = [];
 
+    // سازنده اختصاصی بدون پارامتر برای استفاده توسط Entity Framework Core
+    private Role() : base()
+    {
+        Key = string.Empty;
+        Name = string.Empty;
+        NormalizedName = string.Empty;
+        AccessLevel = AccessLevel.Public;
+    }
+
     public Role(Guid id, string key, string name, string? description = null, bool isSystemRole = false) : base(id)
     {
         Key = Validate(key, nameof(key), 150);
         Name = Validate(name, nameof(name), 200);
+        NormalizedName = Key.ToUpperInvariant();
         Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
         IsSystemRole = isSystemRole;
     }
@@ -21,15 +30,24 @@ public sealed class Role : Entity
     public string Key { get; private set; }
     public string Name { get; private set; }
     public string? Description { get; private set; }
-    public Guid Id { get; private set; }
     public string NormalizedName { get; private set; } = string.Empty;
-    public AccessLevel AccessLevel { get; private set; }
-    public bool IsSystemRole { get; }
+    public AccessLevel AccessLevel { get; private set; } = AccessLevel.Public;
+    public bool IsSystemRole { get; private set; }
+
     public IReadOnlySet<Guid> PermissionIds => _permissionIds;
     public IReadOnlySet<Guid> AccessLevelIds => _accessLevelIds;
 
-    public void Rename(string name) { Name = Validate(name, nameof(name), 200); Touch(); }
-    public void UpdateDescription(string? description) { Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(); Touch(); }
+    public void Rename(string name)
+    {
+        Name = Validate(name, nameof(name), 200);
+        Touch();
+    }
+
+    public void UpdateDescription(string? description)
+    {
+        Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
+        Touch();
+    }
 
     public bool GrantPermission(Guid permissionId)
     {

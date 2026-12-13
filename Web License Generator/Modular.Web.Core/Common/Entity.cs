@@ -5,6 +5,14 @@ namespace Modular.Web.Core.Common;
 /// <summary>Base entity with strongly typed identity and audit timestamps.</summary>
 public abstract class Entity<TId> : IEquatable<Entity<TId>> where TId : notnull
 {
+    // سازنده بدون پارامتر محافظت‌شده برای Entity Framework Core
+    protected Entity()
+    {
+        Id = default!;
+        CreatedAtUtc = DateTimeOffset.UtcNow;
+        UpdatedAtUtc = CreatedAtUtc;
+    }
+
     protected Entity(TId id)
     {
         if (EqualityComparer<TId>.Default.Equals(id, default!))
@@ -37,5 +45,6 @@ public abstract class Entity<TId> : IEquatable<Entity<TId>> where TId : notnull
 
 public abstract class Entity : Entity<Guid>
 {
+    protected Entity() : base() { }
     protected Entity(Guid id) : base(id) { }
 }
