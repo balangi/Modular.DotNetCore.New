@@ -1,6 +1,5 @@
 #nullable enable
 
-using System;
 using Modular.Web.Core.Common;
 
 namespace Modular.Web.Core.AccessControl;
@@ -14,6 +13,13 @@ public sealed class AccessLevel : Entity
     public static readonly Guid AdminId = Guid.Parse("00000000-0000-0000-0000-000000000005");
     public static readonly Guid SuperAdminId = Guid.Parse("00000000-0000-0000-0000-000000000006");
 
+    // سازنده خالی برای استفاده توسط Entity Framework Core
+    private AccessLevel() : base(Guid.Empty)
+    {
+        Key = string.Empty;
+        Name = string.Empty;
+    }
+
     public AccessLevel(Guid id, string key, string name, int rank = 0, bool isSystemDefined = false) : base(id)
     {
         Key = Validate(key, nameof(key), 100);
@@ -26,7 +32,7 @@ public sealed class AccessLevel : Entity
     public string Key { get; private set; }
     public string Name { get; private set; }
     public int Rank { get; private set; }
-    public bool IsSystemDefined { get; }
+    public bool IsSystemDefined { get; private set; } // اضافه شدن setter خصوصی برای سازگاری کامل با EF Core
 
     public void Rename(string name) { Name = Validate(name, nameof(name), 200); Touch(); }
     public void ChangeRank(int rank) { if (rank < 0) throw new ArgumentOutOfRangeException(nameof(rank)); Rank = rank; Touch(); }
