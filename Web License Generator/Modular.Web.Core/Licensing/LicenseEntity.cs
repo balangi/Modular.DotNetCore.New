@@ -1,11 +1,12 @@
 #nullable enable
+using System;
 using Modular.Web.Core.Enums;
 
 namespace Modular.Web.Core.Licensing;
 
 public sealed class LicenseEntity
 {
-    public LicenseEntity() { } // سازنده خصوصی مورد نیاز EF Core
+    public LicenseEntity() { } // سازنده بدون پارامتر مورد نیاز EF Core
 
     // سازنده کامل برای ژنراتور و ثبت لایسنس
     public LicenseEntity(
@@ -69,6 +70,10 @@ public sealed class LicenseEntity
     public DateTimeOffset ExpiryDate { get; private set; }
     public bool IsActive { get; private set; } = true;
 
+    // پراپرتی کمکی جهت سازگاری کامل با کدهای کلاینت یا فراخوانی‌های احتمالی
+    public DateTimeOffset IssuedAtUtc => IssuedDate;
+    public DateTimeOffset ExpiresAtUtc => ExpiryDate;
+
     // متد عمومی برای تغییر وضعیت
     public void SetStatus(LicenseStatus newStatus)
     {
@@ -107,4 +112,3 @@ public sealed class LicenseEntity
                 nameof(status));
     }
 }
-

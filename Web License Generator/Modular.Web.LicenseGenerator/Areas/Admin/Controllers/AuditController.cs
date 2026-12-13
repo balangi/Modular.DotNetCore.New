@@ -1,26 +1,39 @@
+#nullable enable
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Modular.Web.Infrastructure.Licensing.Generator;
 using Microsoft.EntityFrameworkCore;
-using Modular.Web.Infrastructure.Persistence;
+using Modular.Web.Core.Enums;
 using Modular.Web.Core.Licensing;
+using Modular.Web.Infrastructure.Licensing.Generator;
+using Modular.Web.Infrastructure.Persistence;
 using Modular.Web.LicenseGenerator.ViewModels;
 
 namespace Modular.Web.LicenseGenerator.Areas.Admin.Controllers;
 
 [Area("Admin")]
 [Authorize(Policy = "AdminOnly")]
-public sealed class AuditController(
-    LicenseGeneratorDbContext dbContext,
-    IConfiguration configuration,
-    ILogger<LicensesController> logger) : Controller
+public sealed class AuditController : Controller
 {
+    private readonly LicenseGeneratorDbContext _dbContext;
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<AuditController> _logger;
+
+    public AuditController(
+        LicenseGeneratorDbContext dbContext,
+        IConfiguration configuration,
+        ILogger<AuditController> logger)
+    {
+        _dbContext = dbContext ?? throw new ArgumentNullException(nameof(dbContext));
+        _configuration = configuration ?? throw new ArgumentNullException(nameof(configuration));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+    }
+
     // GET: /Admin/Licenses
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var licenses = await dbContext.Licenses
-            .OrderByDescending(l => l.IssuedAtUtc)
+        var licenses = await _dbContext.Licenses
+            .OrderByDescending(l => l.IssuedDate)
             .ToListAsync(cancellationToken);
 
         return View(licenses);
@@ -49,21 +62,37 @@ public sealed class AuditController(
         }
 
         var licenseId = Guid.NewGuid();
-        var payload = new LicensePayload(
-            LicenseId: licenseId,
-            ProductCode: model.ProductCode,
-            CustomerName: model.CustomerName,
-            NationalId: model.NationalId,
-            LicenseType: model.LicenseType,
-            IssuedAtUtc: model.IssuedAtUtc,
-            ExpiresAtUtc: model.ExpiresAtUtc,
-            AllowedModuleTypes: model.AllowedModuleTypes?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [],
-            AllowedModules: model.AllowedModules?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [],
-            Features: model.Features?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [],
-            PublicKeyFingerprint: null
-        );
 
-        var privateKeyPem = configuration["Licensing:PrivateKeyPem"] ?? throw new InvalidOperationException("Private key is missing.");
+        // اصلاح CS0266: ویژگی Features از نوع IReadOnlyList<string> است، بنابراین مستقیماً آرایه/لیست رشته‌ای به آن پاس داده می‌شود
+        var allowedModuleTypesList = model.AllowedModuleTypes?
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            ?? Array.Empty<string>();
+
+        var allowedModulesList = model.AllowedModules?
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            ?? Array.Empty<string>();
+
+        var featuresList = model.Features?
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            ?? Array.Empty<string>();
+
+        var payload = new LicensePayload
+        {
+            LicenseId = licenseId,
+            ProductCode = model.ProductCode ?? string.Empty,
+            CustomerName = model.CustomerName ?? string.Empty,
+            NationalId = model.NationalId,
+            LicenseType = model.LicenseType ?? "Standard",
+            IssuedAtUtc = model.IssuedAtUtc,
+            ExpiresAtUtc = model.ExpiresAtUtc,
+            AllowedModuleTypes = allowedModuleTypesList,
+            AllowedModules = allowedModulesList,
+            Features = featuresList,
+            PublicKeyFingerprint = null
+        };
+
+        var privateKeyPem = _configuration["Licensing:PrivateKeyPem"]
+            ?? throw new InvalidOperationException("Private key is not configured.");
 
         // تولید توکن امضاشده ECDSA
         string signedToken;
@@ -73,25 +102,32 @@ public sealed class AuditController(
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "Failed to generate ECDSA license token for {Customer}", model.CustomerName);
-            ModelState.AddModelError("", "خطا در تولید امضای دیجیتال لایسنس: " + ex.Message);
+            _logger.LogError(ex, "Failed to generate ECDSA license token for {Customer}", model.CustomerName);
+            ModelState.AddModelError(string.Empty, "خطا در تولید امضای دیجیتال لایسنس: " + ex.Message);
             return View(model);
         }
 
-        var entity = new LicenseEntity
-        {
-            Id = licenseId,
-            LicenseKey = $"LIC-{licenseId.ToString()[..8].ToUpper()}",
-            CustomerName = model.CustomerName,
-            ProductType = model.ProductCode,
-            IssuedDate = model.IssuedAtUtc,
-            ExpiryDate = model.ExpiresAtUtc,
-            Status = Core.Enums.LicenseStatus.Active,
-            Signature = signedToken
-        };
+        // ساخت انتیتی با استفاده از سازنده کامل جهت رعایت private set فیلدها
+        string licenseKey = $"LIC-{licenseId.ToString()[..8].ToUpperInvariant()}";
+        Guid customerId = Guid.NewGuid();
 
-        dbContext.Licenses.Add(entity);
-        await dbContext.SaveChangesAsync(cancellationToken);
+        var entity = new LicenseEntity(
+            id: licenseId,
+            customerId: customerId,
+            licenseNumber: licenseKey,
+            licenseTokenRaw: signedToken,
+            editionType: model.ProductCode ?? "Standard",
+            status: nameof(LicenseStatus.Active),
+            issuedDate: model.IssuedAtUtc,
+            expiryDate: model.ExpiresAtUtc,
+            targetDomain: null,
+            hardwareId: null,
+            customerName: model.CustomerName,
+            signature: signedToken
+        );
+
+        _dbContext.Licenses.Add(entity);
+        await _dbContext.SaveChangesAsync(cancellationToken);
 
         return RedirectToAction(nameof(Index));
     }
@@ -101,11 +137,11 @@ public sealed class AuditController(
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Revoke(Guid id, CancellationToken cancellationToken)
     {
-        var license = await dbContext.Licenses.FindAsync(new object[] { id }, cancellationToken);
+        var license = await _dbContext.Licenses.FindAsync(new object[] { id }, cancellationToken);
         if (license != null)
         {
-            license.Status = Core.Enums.LicenseStatus.Revoked;
-            await dbContext.SaveChangesAsync(cancellationToken);
+            license.Revoke();
+            await _dbContext.SaveChangesAsync(cancellationToken);
         }
         return RedirectToAction(nameof(Index));
     }
