@@ -17,6 +17,7 @@ public interface ILicenseGeneratorDbContext
     DbSet<QuotaTrackingEntity> QuotaTrackings { get; }
     DbSet<GeneratorUserAccount> Users { get; }
     DbSet<LicensePurchaseOrder> Purchases { get; }
+    DbSet<Role> Roles { get; }
     DbSet<AccessLevel> AccessLevels { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);

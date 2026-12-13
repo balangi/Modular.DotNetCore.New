@@ -20,7 +20,7 @@ public sealed class LicenseGeneratorDbContext(DbContextOptions<LicenseGeneratorD
     public DbSet<GeneratorUserAccount> Users => Set<GeneratorUserAccount>();
     public DbSet<LicensePurchaseOrder> Purchases => Set<LicensePurchaseOrder>();
     public DbSet<AccessLevel> AccessLevels => Set<AccessLevel>();
-
+    public DbSet<Role> Roles => Set<Role>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
