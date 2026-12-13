@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Modular.Web.Application.Licensing.Contracts;
+using Modular.Web.Application.Quota.Contracts;
 using Modular.Web.Infrastructure.Licensing;
 using Modular.Web.Infrastructure.Payments;
 using Modular.Web.Infrastructure.Persistence;

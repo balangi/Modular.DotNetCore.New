@@ -25,11 +25,11 @@ public sealed class LicenseSyncController(
         var query = dbContext.Licenses.AsQueryable();
         if (!string.IsNullOrWhiteSpace(request.LicenseId) && Guid.TryParse(request.LicenseId, out var gId))
         {
-            query = query.where(l => l.Id == gId);
+            query = query.Where(l => l.Id == gId);
         }
         else
         {
-            query = query.where(l => l.LicenseNumber == request.LicenseNumber);
+            query = query.Where(l => l.LicenseNumber == request.LicenseNumber);
         }
 
         var licenseEntity = await query.FirstOrDefaultAsync(cancellationToken);
