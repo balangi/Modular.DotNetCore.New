@@ -4,7 +4,6 @@ using Modular.Web.Application.Abstractions;
 using Modular.Web.Application.Licensing.Contracts;
 using Modular.Web.Core.Common;
 using Modular.Web.Core.Enums;
-using Modular.Web.Application.Abstractions;
 
 namespace Modular.Web.Application.Licensing;
 

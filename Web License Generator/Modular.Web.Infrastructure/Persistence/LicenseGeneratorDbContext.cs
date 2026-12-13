@@ -7,6 +7,7 @@ namespace Modular.Web.Infrastructure.Persistence;
 
 public sealed class LicenseGeneratorDbContext(DbContextOptions<LicenseGeneratorDbContext> options) : DbContext(options)
 {
+    public DbSet<Plan> Plans => Set<Plan>();
     public DbSet<Module> Modules => Set<Module>();
     public DbSet<CustomerEntity> Customers => Set<CustomerEntity>();
     public DbSet<LicenseOrderEntity> Orders => Set<LicenseOrderEntity>();

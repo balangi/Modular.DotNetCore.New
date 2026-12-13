@@ -5,6 +5,7 @@ using global::Modular.Web.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Modular.Web.Core.Licensing;
 
 namespace Modular.Web.LicenseGenerator.Areas.Admin.Controllers;
 

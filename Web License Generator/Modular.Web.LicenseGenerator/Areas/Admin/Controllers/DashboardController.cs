@@ -14,11 +14,21 @@ public sealed class DashboardController(LicenseGeneratorDbContext dbContext) : C
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
-        var totalLicenses = await dbContext.Licenses.CountAsync(cancellationToken);
-        var activeLicenses = await dbContext.Licenses.CountAsync(l => l.Status == LicenseStatus.Active, cancellationToken);
-        var expiredLicenses = await dbContext.Licenses.CountAsync(l => l.Status == LicenseStatus.Expired || (l.ExpiryDate.HasValue && l.ExpiryDate.Value < DateTimeOffset.UtcNow), cancellationToken);
+        var totalLicenses = await dbContext.Licenses
+            .CountAsync(cancellationToken);
 
-        var totalModules = await dbContext.Modules.CountAsync(cancellationToken);
+        var activeLicenses = await dbContext.Licenses
+            .CountAsync(l => l.Status == LicenseStatus.Active, cancellationToken);
+
+        var now = DateTimeOffset.UtcNow;
+
+        var expiredLicenses = await dbContext.Licenses
+            .CountAsync(
+                l => l.Status == LicenseStatus.Expired || l.ExpiryDate < now,
+                cancellationToken);
+
+        var totalModules = await dbContext.Modules
+            .CountAsync(cancellationToken);
 
         var recentLicenses = await dbContext.Licenses
             .OrderByDescending(l => l.IssuedDate)

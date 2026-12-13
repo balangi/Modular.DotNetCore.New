@@ -3,6 +3,7 @@ namespace Modular.Web.LicenseGenerator.ViewModels;
 public sealed class LicenseCreateViewModel
 {
     public string ProductCode { get; set; } = "EnterpriseAccounting";
+    public Guid CustomerId { get; set; } = Guid.Empty;
     public string CustomerName { get; set; } = string.Empty;
     public string? NationalId { get; set; }
     public string LicenseType { get; set; } = "Commercial";
