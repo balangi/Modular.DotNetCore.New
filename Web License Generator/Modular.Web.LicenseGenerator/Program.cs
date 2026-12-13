@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using Modular.Web.Application.Licensing.Contracts;
 using Modular.Web.Application.Quota.Contracts;
@@ -29,12 +30,31 @@ builder.Services.AddHttpClient<IPaymentGatewayService, ZarinPalPaymentGateway>()
 // ۴. ثبت سرویس اعتبارسنجی و ردیابی سهمیه‌ها (Quota)
 builder.Services.AddScoped<IQuotaValidatorService, QuotaValidatorService>();
 
-// ۵. افزودن کنترلرها و ویوها (MVC & API) - رفع CS1061 با استانداردسازی تعریف کنترلرها
+// ۵. ثبت سرویس احراز هویت با کوکی (حل مشکل DefaultChallengeScheme و خطای ۴۰۴/Authorize)
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+    options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+})
+.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+{
+    options.Cookie.Name = "Modular.LicenseGenerator.Auth";
+    options.LoginPath = "/Account/Login";
+    options.LogoutPath = "/Account/Logout";
+    options.AccessDeniedPath = "/Account/AccessDenied";
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    options.SlidingExpiration = true;
+});
+
+builder.Services.AddAuthorization();
+
+// ۶. افزودن کنترلرها و ویوها (MVC & API)
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
 
-// ۶. تنظیم پایپ‌لاین درخواست‌های HTTP
+// ۷. تنظیم پایپ‌لاین درخواست‌های HTTP
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -49,7 +69,14 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// ۷. ثبت روتینگ مپینگ کنترلرها و APIها
+// هدایت خودکار ریشه به ناحیه ادمین
+app.MapGet("/", context =>
+{
+    context.Response.Redirect("/Admin");
+    return Task.CompletedTask;
+});
+
+// ۸. ثبت روتینگ مپینگ کنترلرها و APIها
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
