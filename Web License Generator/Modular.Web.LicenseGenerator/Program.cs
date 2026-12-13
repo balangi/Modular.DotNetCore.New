@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Modular.Web.Application.Licensing.Contracts;
 using Modular.Web.Application.Quota.Contracts;
@@ -6,7 +7,6 @@ using Modular.Web.Infrastructure.Licensing;
 using Modular.Web.Infrastructure.Payments;
 using Modular.Web.Infrastructure.Persistence;
 using Modular.Web.Infrastructure.Quotas;
-using Modular.Web.LicenseGenerator.Controllers;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,6 +22,12 @@ builder.Services.AddSingleton<ILicenseTokenSigner>(sp =>
     var publicKey = config["Licensing:PublicKeyPem"];
     return new EcdsaLicenseTokenSigner(privateKey, publicKey);
 });
+
+builder.Services.AddDefaultIdentity<IdentityUser>(options =>
+{
+    options.SignIn.RequireConfirmedAccount = false;
+})
+.AddEntityFrameworkStores<LicenseGeneratorDbContext>(); // یا DbContext مربوط به Identity
 
 // اگر کنترلر شما به صورت اینترفیس وابستگی دارد، آن را هم مپ کنید:
 builder.Services.AddScoped<ILicenseGeneratorDbContext>(provider =>
