@@ -1,12 +1,18 @@
 #nullable enable
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Modular.Web.Application.Abstractions;
 using Modular.Web.Infrastructure.Licensing.Generator;
 using Modular.Web.LicenseGenerator.Models;
-using System.Diagnostics;
-using System.Security.Claims;
 
 namespace Modular.Web.LicenseGenerator.Controllers;
 
@@ -48,8 +54,13 @@ public class HomeController : Controller
             return BadRequest(new { success = false, message = "درخواست نامعتبر است." });
         }
 
-        var userId = _currentUserContext?.UserId
-                     ?? (Guid.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var parsedId) ? parsedId : Guid.Empty);
+        // رفع CS0019: استخراج شناسه کاربری به صورت یکنواخت در قالب Guid
+        Guid userId = Guid.Empty;
+        var rawUserId = _currentUserContext?.UserId ?? User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (!string.IsNullOrWhiteSpace(rawUserId) && Guid.TryParse(rawUserId, out var parsedGuid))
+        {
+            userId = parsedGuid;
+        }
 
         if (userId == Guid.Empty)
         {
@@ -86,7 +97,7 @@ public class HomeController : Controller
         var payload = new LicensePayload
         {
             LicenseId = Guid.NewGuid(),
-            ProductCode = request.ProductCode ?? "MODULAR_STANDARD",
+            ProductCode = !string.IsNullOrWhiteSpace(request.ProductCode) ? request.ProductCode : "MODULAR_STANDARD",
             CustomerName = userAccount.FullName,
             NationalId = userAccount.NationalId,
             LicenseType = "HardwareLocked",
@@ -103,18 +114,18 @@ public class HomeController : Controller
             privateKeyPemPath = "license-private-key.pem";
         }
 
+        // رفع CS0117: استفاده از API معتبر EcdsaLicenseTokenService و رشته کلید PEM
         string signedToken;
         if (System.IO.File.Exists(privateKeyPemPath))
         {
             string privateKeyPem = await System.IO.File.ReadAllTextAsync(privateKeyPemPath);
-            var keyPair = EcdsaKeyPair.FromPrivateKeyPem(privateKeyPem);
-            signedToken = EcdsaLicenseTokenService.CreateToken(payload, keyPair);
+            signedToken = EcdsaLicenseTokenService.CreateToken(payload, privateKeyPem);
         }
         else
         {
-            // کلید خودکار در صورت عدم وجود فایل در محیط تست
-            var keyPair = EcdsaKeyPair.Generate();
-            signedToken = EcdsaLicenseTokenService.CreateToken(payload, keyPair);
+            // کلید خودکار در صورت عدم وجود فایل در محیط تست با استفاده از GenerateKeyPair
+            var keyPair = EcdsaLicenseTokenService.GenerateKeyPair();
+            signedToken = EcdsaLicenseTokenService.CreateToken(payload, keyPair.PrivateKeyPem);
         }
 
         // ۵. کسر سهمیه و ذخیره لاگ فعال‌سازی
@@ -174,7 +185,7 @@ public interface ILicenseGeneratorDbContext
 {
     DbSet<GeneratorUserAccount> Users { get; }
     DbSet<LicensePurchaseOrder> Purchases { get; }
-    Task<int> SaveChangesAsync(System.Threading.CancellationToken cancellationToken = default);
+    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
 
 public class GeneratorUserAccount
