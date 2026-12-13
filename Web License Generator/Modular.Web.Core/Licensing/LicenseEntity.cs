@@ -5,7 +5,7 @@ namespace Modular.Web.Core.Licensing;
 
 public sealed class LicenseEntity
 {
-    private LicenseEntity() { } // سازنده خصوصی مورد نیاز EF Core
+    public LicenseEntity() { } // سازنده خصوصی مورد نیاز EF Core
 
     // سازنده کامل برای ژنراتور و ثبت لایسنس
     public LicenseEntity(
@@ -22,10 +22,17 @@ public sealed class LicenseEntity
         string? customerName = null,
         string? signature = null)
     {
-        if (id == Guid.Empty) throw new ArgumentException("License Id cannot be empty.", nameof(id));
-        if (customerId == Guid.Empty) throw new ArgumentException("Customer Id cannot be empty.", nameof(customerId));
-        if (string.IsNullOrWhiteSpace(licenseNumber)) throw new ArgumentException("License Number is required.", nameof(licenseNumber));
-        if (string.IsNullOrWhiteSpace(licenseTokenRaw)) throw new ArgumentException("License Token is required.", nameof(licenseTokenRaw));
+        if (id == Guid.Empty)
+            throw new ArgumentException("License Id cannot be empty.", nameof(id));
+
+        if (customerId == Guid.Empty)
+            throw new ArgumentException("Customer Id cannot be empty.", nameof(customerId));
+
+        if (string.IsNullOrWhiteSpace(licenseNumber))
+            throw new ArgumentException("License Number cannot be empty.", nameof(licenseNumber));
+
+        if (string.IsNullOrWhiteSpace(licenseTokenRaw))
+            throw new ArgumentException("License Token cannot be empty.", nameof(licenseTokenRaw));
 
         Id = id;
         CustomerId = customerId;
@@ -34,14 +41,14 @@ public sealed class LicenseEntity
         LicenseTokenRaw = licenseTokenRaw.Trim();
         EditionType = string.IsNullOrWhiteSpace(editionType) ? "Standard" : editionType.Trim();
         ProductType = EditionType;
-        Status = string.IsNullOrWhiteSpace(status) ? "Active" : status.Trim();
+        Status = ParseStatus(status);
         IssuedDate = issuedDate;
         ExpiryDate = expiryDate;
         TargetDomain = targetDomain?.Trim();
         HardwareId = hardwareId?.Trim();
         CustomerName = customerName?.Trim() ?? string.Empty;
         Signature = signature?.Trim();
-        IsActive = true;
+        IsActive = Status == LicenseStatus.Active;
     }
 
     public Guid Id { get; private set; }
@@ -62,13 +69,11 @@ public sealed class LicenseEntity
     public DateTimeOffset ExpiryDate { get; private set; }
     public bool IsActive { get; private set; } = true;
 
-    // متدهای عمومی برای تغییر وضعیت و به‌روزرسانی (جهت رفع خطای Read-Only بودن)
+    // متد عمومی برای تغییر وضعیت
     public void SetStatus(LicenseStatus newStatus)
     {
-        if (string.IsNullOrWhiteSpace(newStatus)) return;
         Status = newStatus;
-        IsActive = !Status.Equals("Revoked", StringComparison.OrdinalIgnoreCase) &&
-                   !Status.Equals("Expired", StringComparison.OrdinalIgnoreCase);
+        IsActive = newStatus == LicenseStatus.Active;
     }
 
     public void Revoke()
@@ -79,11 +84,27 @@ public sealed class LicenseEntity
 
     public void UpdateToken(string tokenRaw, string? signature = null)
     {
-        if (string.IsNullOrWhiteSpace(tokenRaw)) throw new ArgumentException("Token cannot be empty.", nameof(tokenRaw));
+        if (string.IsNullOrWhiteSpace(tokenRaw))
+            throw new ArgumentException("Token cannot be empty.", nameof(tokenRaw));
+
         LicenseTokenRaw = tokenRaw.Trim();
+
         if (!string.IsNullOrWhiteSpace(signature))
         {
             Signature = signature.Trim();
         }
     }
+
+    private static LicenseStatus ParseStatus(string? status)
+    {
+        if (string.IsNullOrWhiteSpace(status))
+            return LicenseStatus.Active;
+
+        return Enum.TryParse<LicenseStatus>(status.Trim(), ignoreCase: true, out var parsedStatus)
+            ? parsedStatus
+            : throw new ArgumentException(
+                $"'{status}' is not a valid license status.",
+                nameof(status));
+    }
 }
+

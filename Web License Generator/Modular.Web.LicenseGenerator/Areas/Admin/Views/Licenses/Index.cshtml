@@ -1,4 +1,5 @@
-﻿@model IEnumerable<Modular.Core.Licensing.License>
+﻿@using Modular.Web.Core.Enums
+@model IEnumerable<Modular.Web.Core.Licensing.LicenseEntity>
 @{
     ViewData["Title"] = "مدیریت لایسنس‌ها";
 }
@@ -38,7 +39,7 @@
                             <td>@item.IssuedDate.ToString("yyyy/MM/dd")</td>
                             <td>@(item.ExpiryDate?.ToString("yyyy/MM/dd") ?? "دائمی")</td>
                             <td>
-                                @if (item.Status == Modular.Core.Enums.LicenseStatus.Active)
+                                @if (item.Status == LicenseStatus.Active)
                                 {
                                     <span class="badge bg-success">فعال</span>
                                 }
@@ -48,7 +49,7 @@
                                 }
                             </td>
                             <td>
-                                @if (item.Status == Modular.Core.Enums.LicenseStatus.Active)
+                                @if (item.Status == LicenseStatus.Active)
                                 {
                                     <form asp-action="Revoke" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('آیا از ابطال این لایسنس اطمینان دارید؟');">
                                         @Html.AntiForgeryToken()
