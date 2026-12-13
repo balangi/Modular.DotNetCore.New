@@ -37,7 +37,7 @@
                             <td>@item.CustomerName</td>
                             <td>@item.ProductType</td>
                             <td>@item.IssuedDate.ToString("yyyy/MM/dd")</td>
-                            <td>@(item.ExpiryDate?.ToString("yyyy/MM/dd") ?? "دائمی")</td>
+                            <td>@(item.ExpiryDate == DateTimeOffset.MaxValue || item.ExpiryDate == default ? "دائمی" : item.ExpiryDate.ToString("yyyy/MM/dd"))</td>
                             <td>
                                 @if (item.Status == LicenseStatus.Active)
                                 {

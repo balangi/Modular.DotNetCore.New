@@ -1,5 +1,7 @@
 @model Modular.Web.LicenseGenerator.ViewModels.CustomerDetailsViewModel
-@{ ViewData["Title"] = "جزئیات مشتری"; }
+@{
+    ViewData["Title"] = "جزئیات مشتری";
+}
 
 <div class="container-fluid px-4">
     <h1 class="mt-4">جزئیات مشتری: @Model.Customer.FullName</h1>
@@ -35,7 +37,7 @@
                             <td><code>@lic.LicenseKey</code></td>
                             <td>@lic.ProductType</td>
                             <td>@lic.IssuedDate.ToString("yyyy/MM/dd")</td>
-                            <td>@(lic.ExpiryDate?.ToString("yyyy/MM/dd") ?? "دائمی")</td>
+                            <td>@(lic.ExpiryDate == DateTimeOffset.MaxValue || lic.ExpiryDate == default ? "دائمی" : lic.ExpiryDate.ToString("yyyy/MM/dd"))</td>
                             <td>@lic.Status</td>
                         </tr>
                     }

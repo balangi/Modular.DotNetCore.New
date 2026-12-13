@@ -1,9 +1,4 @@
-using System;
-using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Modular.Web.Application.Licensing.Contracts;
 using Modular.Web.Application.Quota.Contracts;
 using Modular.Web.Infrastructure.Licensing;
