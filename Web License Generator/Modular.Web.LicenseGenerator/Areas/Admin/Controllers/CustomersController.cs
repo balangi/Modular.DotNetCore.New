@@ -1,9 +1,13 @@
 ﻿#nullable enable
-using global::Modular.Web.Infrastructure.Persistence;
+using System;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Modular.Web.Core.Licensing;
+using Modular.Web.Infrastructure.Persistence;
 using Modular.Web.LicenseGenerator.ViewModels;
 
 namespace Modular.Web.LicenseGenerator.Areas.Admin.Controllers;
@@ -116,8 +120,9 @@ public sealed class CustomersController(LicenseGeneratorDbContext dbContext) : C
         }
 
         // لایسنس‌های مرتبط با این مشتری
+        // اصلاح CS0019: مقایسه مستقیم دو شناسه از نوع Guid به جای تبدیل به string
         var licenses = await dbContext.Licenses
-            .Where(l => l.CustomerId == customer.Id.ToString())
+            .Where(l => l.CustomerId == customer.Id)
             .ToListAsync(cancellationToken);
 
         var viewModel = new CustomerDetailsViewModel
