@@ -1,5 +1,6 @@
 #nullable enable
 using Microsoft.EntityFrameworkCore;
+using Modular.Web.Core.AccessControl;
 using Modular.Web.Core.Licensing;
 using Modular.Web.Core.Modules;
 using Modular.Web.Infrastructure.Identity;
@@ -16,10 +17,10 @@ public sealed class LicenseGeneratorDbContext(DbContextOptions<LicenseGeneratorD
     public DbSet<LicenseOrderEntity> Orders => Set<LicenseOrderEntity>();
     public DbSet<LicenseEntity> Licenses => Set<LicenseEntity>();
     public DbSet<QuotaTrackingEntity> QuotaTrackings => Set<QuotaTrackingEntity>();
+    public DbSet<GeneratorUserAccount> Users => Set<GeneratorUserAccount>();
+    public DbSet<LicensePurchaseOrder> Purchases => Set<LicensePurchaseOrder>();
+    public DbSet<AccessLevel> AccessLevels => Set<AccessLevel>();
 
-    public DbSet<GeneratorUserAccount> Users => throw new NotImplementedException();
-
-    public DbSet<LicensePurchaseOrder> Purchases => throw new NotImplementedException();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

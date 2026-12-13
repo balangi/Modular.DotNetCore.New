@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Modular.Web.Core.AccessControl;
 using Modular.Web.Core.Licensing;
 using Modular.Web.Core.Modules;
 using Modular.Web.Infrastructure.Identity;
@@ -16,6 +17,7 @@ public interface ILicenseGeneratorDbContext
     DbSet<QuotaTrackingEntity> QuotaTrackings { get; }
     DbSet<GeneratorUserAccount> Users { get; }
     DbSet<LicensePurchaseOrder> Purchases { get; }
+    DbSet<AccessLevel> AccessLevels { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }
