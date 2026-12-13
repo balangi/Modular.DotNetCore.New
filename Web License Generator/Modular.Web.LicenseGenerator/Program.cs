@@ -6,14 +6,15 @@ using Modular.Web.Infrastructure.Licensing;
 using Modular.Web.Infrastructure.Payments;
 using Modular.Web.Infrastructure.Persistence;
 using Modular.Web.Infrastructure.Quotas;
+using Modular.Web.LicenseGenerator.Controllers;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ۱. ثبت پایگاه داده سامانه مرکزی لایسنس
+// ۱. ثبت دیتابیس
 builder.Services.AddDbContext<LicenseGeneratorDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// ۲. ثبت سرویس‌های رمزنگاری و صدور لایسنس ECDSA
+// ۲. ثبت سرویس‌های لایسنس و کلیدهای رمزنگاری
 builder.Services.AddSingleton<ILicenseTokenSigner>(sp =>
 {
     var config = sp.GetRequiredService<IConfiguration>();
@@ -22,39 +23,38 @@ builder.Services.AddSingleton<ILicenseTokenSigner>(sp =>
     return new EcdsaLicenseTokenSigner(privateKey, publicKey);
 });
 
+// اگر کنترلر شما به صورت اینترفیس وابستگی دارد، آن را هم مپ کنید:
+builder.Services.AddScoped<ILicenseGeneratorDbContext>(provider =>
+    provider.GetRequiredService<LicenseGeneratorDbContext>());
+
 builder.Services.AddScoped<ILicenseIssuerService, LicenseIssuerService>();
 
-// ۳. ثبت سرویس درگاه پرداخت زرین‌پال و HttpClient اختصاصی
+// ۳. درگاه پرداخت
 builder.Services.AddHttpClient<IPaymentGatewayService, ZarinPalPaymentGateway>();
 
-// ۴. ثبت سرویس اعتبارسنجی و ردیابی سهمیه‌ها (Quota)
+// ۴. سرویس سهمیه
 builder.Services.AddScoped<IQuotaValidatorService, QuotaValidatorService>();
 
-// ۵. ثبت سرویس احراز هویت با کوکی (حل مشکل DefaultChallengeScheme و خطای ۴۰۴/Authorize)
-builder.Services.AddAuthentication(options =>
-{
-    options.DefaultAuthenticateScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-    options.DefaultChallengeScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-    options.DefaultSignInScheme = CookieAuthenticationDefaults.AuthenticationScheme;
-})
-.AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
-{
-    options.Cookie.Name = "Modular.LicenseGenerator.Auth";
-    options.LoginPath = "/Account/Login";
-    options.LogoutPath = "/Account/Logout";
-    options.AccessDeniedPath = "/Account/AccessDenied";
-    options.ExpireTimeSpan = TimeSpan.FromHours(8);
-    options.SlidingExpiration = true;
-});
+// ۵. تنظیم احراز هویت متناسب با ساختار Identity/Pages در تصویر ۲
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(CookieAuthenticationDefaults.AuthenticationScheme, options =>
+    {
+        options.Cookie.Name = "Modular.LicenseGenerator.Auth";
+        options.LoginPath = "/Identity/Account/Login"; // هدایت به صفحه لاگین درون Areas/Identity
+        options.LogoutPath = "/Identity/Account/Logout";
+        options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+        options.ExpireTimeSpan = TimeSpan.FromHours(8);
+        options.SlidingExpiration = true;
+    });
 
 builder.Services.AddAuthorization();
 
-// ۶. افزودن کنترلرها و ویوها (MVC & API)
+// ۶. فعال‌سازی هم‌زمان MVC و Razor Pages (برای صفحات Identity)
 builder.Services.AddControllersWithViews();
+builder.Services.AddRazorPages();
 
 var app = builder.Build();
 
-// ۷. تنظیم پایپ‌لاین درخواست‌های HTTP
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -69,22 +69,23 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// هدایت خودکار ریشه به ناحیه ادمین
+// ریدارکت ریشه به پنل ادمین
 app.MapGet("/", context =>
 {
     context.Response.Redirect("/Admin");
     return Task.CompletedTask;
 });
 
-// ۸. ثبت روتینگ مپینگ کنترلرها و APIها
+// ۷. ثبت روت‌ها
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Account}/{action=Login}/{id?}");
+    pattern: "{controller=Home}/{action=Index}/{id?}");
 
-app.MapControllers(); // برای پشتیبانی از APIهای [ApiController] مثل LicenseSyncController
+app.MapRazorPages(); // مپ کردن صفحات Areas/Identity/Pages
+app.MapControllers();
 
 app.Run();

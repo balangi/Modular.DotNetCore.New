@@ -2,10 +2,13 @@
 using Microsoft.EntityFrameworkCore;
 using Modular.Web.Core.Licensing;
 using Modular.Web.Core.Modules;
+using Modular.Web.Infrastructure.Identity;
+using Modular.Web.Infrastructure.Licensing;
 
 namespace Modular.Web.Infrastructure.Persistence;
 
-public sealed class LicenseGeneratorDbContext(DbContextOptions<LicenseGeneratorDbContext> options) : DbContext(options)
+public sealed class LicenseGeneratorDbContext(DbContextOptions<LicenseGeneratorDbContext> options)
+    : DbContext(options), ILicenseGeneratorDbContext
 {
     public DbSet<Plan> Plans => Set<Plan>();
     public DbSet<Module> Modules => Set<Module>();
@@ -13,6 +16,10 @@ public sealed class LicenseGeneratorDbContext(DbContextOptions<LicenseGeneratorD
     public DbSet<LicenseOrderEntity> Orders => Set<LicenseOrderEntity>();
     public DbSet<LicenseEntity> Licenses => Set<LicenseEntity>();
     public DbSet<QuotaTrackingEntity> QuotaTrackings => Set<QuotaTrackingEntity>();
+
+    public DbSet<GeneratorUserAccount> Users => throw new NotImplementedException();
+
+    public DbSet<LicensePurchaseOrder> Purchases => throw new NotImplementedException();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -11,7 +11,9 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Modular.Web.Application.Abstractions;
+using Modular.Web.Infrastructure.Licensing;
 using Modular.Web.Infrastructure.Licensing.Generator;
+using Modular.Web.Infrastructure.Persistence;
 using Modular.Web.LicenseGenerator.Models;
 
 namespace Modular.Web.LicenseGenerator.Controllers;
@@ -179,45 +181,6 @@ public sealed class ActivationRequestDto
 public sealed class DeactivateRequest
 {
     public string Fingerprint { get; set; } = string.Empty;
-}
-
-public interface ILicenseGeneratorDbContext
-{
-    DbSet<GeneratorUserAccount> Users { get; }
-    DbSet<LicensePurchaseOrder> Purchases { get; }
-    Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
-}
-
-public class GeneratorUserAccount
-{
-    public Guid Id { get; set; }
-    public string FullName { get; set; } = string.Empty;
-    public string NationalId { get; set; } = string.Empty;
-    public int PurchasedLicenseQuota { get; set; }
-    public int ActivatedLicensesCount { get; set; }
-    public List<LicensePurchaseOrder> LicensePurchases { get; set; } = new();
-    public List<ActivatedMachine> ActivatedLicenses { get; set; } = new();
-}
-
-public class LicensePurchaseOrder
-{
-    public Guid Id { get; set; }
-    public string UserId { get; set; } = string.Empty;
-    public List<ActivatedDeviceEntry> ActivatedDevices { get; set; } = new();
-}
-
-public class ActivatedMachine
-{
-    public Guid Id { get; set; }
-    public string HardwareId { get; set; } = string.Empty;
-    public DateTime ActivatedAt { get; set; }
-}
-
-public class ActivatedDeviceEntry
-{
-    public Guid Id { get; set; }
-    public string HardwareFingerprint { get; set; } = string.Empty;
-    public DateTime ActivatedAt { get; set; }
 }
 
 #endregion
