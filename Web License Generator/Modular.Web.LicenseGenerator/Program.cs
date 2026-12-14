@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
+using Modular.Web.Application.Abstractions;
 using Modular.Web.Application.Licensing.Contracts;
 using Modular.Web.Application.Quota.Contracts;
 using Modular.Web.Infrastructure.Licensing;
 using Modular.Web.Infrastructure.Payments;
 using Modular.Web.Infrastructure.Persistence;
+using Modular.Web.Infrastructure.Persistence.Repositories;
 using Modular.Web.Infrastructure.Quotas;
 using Modular.Web.Infrastructure.Runtime.Identity;
 
@@ -52,6 +54,9 @@ builder.Services.AddHttpClient<IPaymentGatewayService, ZarinPalPaymentGateway>()
 
 // ۴. سرویس سهمیه
 builder.Services.AddScoped<IQuotaValidatorService, QuotaValidatorService>();
+
+// ثبت ILicenseRepository در DI Container
+builder.Services.AddScoped<ILicenseRepository, LicenseRepository>();
 
 // ۵. تنظیم صحیح کوکی Identity (جایگزین صحیح AddAuthentication و AddCookie دستی)
 builder.Services.ConfigureApplicationCookie(options =>

@@ -7,7 +7,7 @@ namespace Modular.Web.Application.Abstractions;
 public interface ILicenseRepository
 {
     // متد اصلی سامانه و MenuService
-    Task<LicenseRecord?> GetCurrentAsync(string? tenantId = null, CancellationToken cancellationToken = default);
+    Task<LicenseRecord?> GetCurrentAsync(Guid? tenantId = null, CancellationToken cancellationToken = default);
 
     // ۱. دریافت لیست لایسنس‌های متعلق به کاربر/مشتری جاری جهت نمایش در پورتال
     Task<IReadOnlyList<UserLicenseDto>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default);

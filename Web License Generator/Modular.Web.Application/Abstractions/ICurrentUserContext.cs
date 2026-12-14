@@ -12,7 +12,7 @@ public interface ICurrentUserContext
     /// <summary>Current user display or login name.</summary>
     string? UserName { get; }
     /// <summary>Current tenant identifier, when applicable.</summary>
-    string? TenantId { get; }
+    Guid? TenantId { get; }
     /// <summary>Checks a role without exposing ClaimsPrincipal.</summary>
     bool IsInRole(string role);
     /// <summary>Checks a permission without exposing the identity provider.</summary>

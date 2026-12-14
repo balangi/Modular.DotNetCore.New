@@ -10,9 +10,14 @@ namespace Modular.Web.LicenseGenerator.Areas.Portal.Controllers;
 
 [Area("Portal")]
 [Authorize] // دسترسی فقط برای کاربران لاگین‌کرده
-public sealed class MyLicensesController(ILicenseRepository licenseRepository) : Controller
+public sealed class MyLicensesController : Controller
 {
-    private readonly ILicenseRepository _licenseRepository = licenseRepository ?? throw new ArgumentNullException(nameof(licenseRepository));
+    private readonly ILicenseRepository _licenseRepository;
+
+    public MyLicensesController(ILicenseRepository licenseRepository)
+    {
+        _licenseRepository = licenseRepository ?? throw new ArgumentNullException(nameof(licenseRepository));
+    }
 
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
