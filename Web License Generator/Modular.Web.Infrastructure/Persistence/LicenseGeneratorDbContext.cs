@@ -21,6 +21,7 @@ public sealed class LicenseGeneratorDbContext(DbContextOptions<LicenseGeneratorD
     public DbSet<LicensePurchaseOrder> Purchases => Set<LicensePurchaseOrder>();
     public DbSet<AccessLevel> AccessLevels => Set<AccessLevel>();
     public DbSet<ApplicationRole> Roles => Set<ApplicationRole>();
+    public DbSet<LicenseValidationLog> LicenseValidationLogs => Set<LicenseValidationLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

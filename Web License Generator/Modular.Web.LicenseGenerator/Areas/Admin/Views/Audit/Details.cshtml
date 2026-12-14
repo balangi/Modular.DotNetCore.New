@@ -1,0 +1,93 @@
+﻿@model Modular.Web.Infrastructure.Persistence.LicenseValidationLog
+
+@{
+    ViewData["Title"] = "جزئیات ممیزی و اعتبارسنجی";
+    Layout = "_Layout";
+}
+
+<div class="container py-4" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 mb-1 text-dark fw-bold">
+                <i class="bi bi-file-earmark-text text-primary me-2"></i> جزئیات رکورد لاگ
+            </h2>
+            <p class="text-muted small mb-0">شناسه اختصاصی: <span class="font-monospace">@Model.Id</span></p>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-right me-1"></i> بازگشت به لیست
+            </a>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <span class="fw-bold">
+                وضعیت اعتبارسنجی:
+                @if (Model.IsSuccess)
+                {
+                    <span class="badge bg-success ms-2 px-3 py-2">
+                        <i class="bi bi-check-circle me-1"></i> موفق
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-danger ms-2 px-3 py-2">
+                        <i class="bi bi-shield-slash me-1"></i> ناموفق / تخلف
+                    </span>
+                }
+            </span>
+            <span class="text-muted small dir-ltr font-monospace">
+                @Model.TimestampUtc.ToString("yyyy-MM-dd HH:mm:ss 'UTC'")
+            </span>
+        </div>
+        <div class="card-body">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <h6 class="text-secondary fw-bold mb-3 border-bottom pb-2">اطلاعات لایسنس و مشتری</h6>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted">شماره لایسنس:</dt>
+                        <dd class="col-sm-8 font-monospace fw-bold">@Model.LicenseNumber</dd>
+
+                        <dt class="col-sm-4 text-muted">نام مشتری:</dt>
+                        <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.CustomerName) ? "نامشخص" : Model.CustomerName)</dd>
+
+                        <dt class="col-sm-4 text-muted">شناسه لایسنس:</dt>
+                        <dd class="col-sm-8 font-monospace text-muted small">@(Model.LicenseId?.ToString() ?? "ثبت‌نشده")</dd>
+
+                        <dt class="col-sm-4 text-muted">نوع رخداد:</dt>
+                        <dd class="col-sm-8"><span class="badge bg-light text-dark border">@Model.EventType</span></dd>
+                    </dl>
+                </div>
+
+                <div class="col-md-6">
+                    <h6 class="text-secondary fw-bold mb-3 border-bottom pb-2">اطلاعات محیط و سخت‌افزار کلاینت</h6>
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted">شناسه سخت‌افزار:</dt>
+                        <dd class="col-sm-8 font-monospace text-break small">@(Model.HardwareId ?? "ارسال نشده")</dd>
+
+                        <dt class="col-sm-4 text-muted">دامنه درخواست‌کننده:</dt>
+                        <dd class="col-sm-8 font-monospace">@(Model.TargetDomain ?? "-")</dd>
+
+                        <dt class="col-sm-4 text-muted">IP کلاینت / سرور:</dt>
+                        <dd class="col-sm-8 font-monospace">@(Model.ClientIp ?? "-")</dd>
+                    </dl>
+                </div>
+
+                @if (!Model.IsSuccess)
+                {
+                    <div class="col-12">
+                        <div class="alert alert-danger mb-0">
+                            <h6 class="fw-bold mb-2">
+                                <i class="bi bi-exclamation-octagon-fill me-1"></i> علت شکست یا تخلف:
+                            </h6>
+                            <p class="mb-0 font-monospace text-break">
+                                @(string.IsNullOrWhiteSpace(Model.FailureReason) ? "دلیل مشخصی ثبت نشده است." : Model.FailureReason)
+                            </p>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

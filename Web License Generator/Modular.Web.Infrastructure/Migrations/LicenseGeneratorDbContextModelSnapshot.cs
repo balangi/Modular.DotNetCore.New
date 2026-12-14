@@ -16,7 +16,7 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214165654_UpdateApplicationUser";
+    public override string LastMigrationId => "20261214180649_Audit";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -624,6 +624,49 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
                 b.HasIndex("ApplicationUserId");
 
                 b.ToTable("Purchases");
+            });
+
+        modelBuilder.Entity("Modular.Web.Infrastructure.Persistence.LicenseValidationLog", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("ClientIp")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("CustomerName")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("EventType")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("FailureReason")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("HardwareId")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<bool>("IsSuccess")
+                    .HasColumnType("bit");
+
+                b.Property<Guid?>("LicenseId")
+                    .HasColumnType("uniqueidentifier");
+
+                b.Property<string>("LicenseNumber")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<string>("TargetDomain")
+                    .HasColumnType("nvarchar(max)");
+
+                b.Property<DateTimeOffset>("TimestampUtc")
+                    .HasColumnType("datetimeoffset");
+
+                b.HasKey("Id");
+
+                b.ToTable("LicenseValidationLogs");
             });
 
         modelBuilder.Entity("Modular.Web.Infrastructure.Runtime.Identity.ApplicationRole", b =>

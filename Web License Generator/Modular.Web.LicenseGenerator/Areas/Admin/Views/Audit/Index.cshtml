@@ -1,0 +1,175 @@
+﻿@model Modular.Web.LicenseGenerator.ViewModels.LicenseAuditFilterViewModel
+
+@{
+    ViewData["Title"] = "گزارشات ممیزی و اعتبارسنجی لایسنس";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 mb-1 text-dark fw-bold">
+                <i class="bi bi-shield-check text-primary me-2"></i> لاگ‌های ممیزی و اعتبارسنجی
+            </h2>
+            <p class="text-muted small mb-0">رهگیری، تحلیل درخواست‌های بررسی اعتبار لایسنس‌ها و رویدادهای امنیتی</p>
+        </div>
+        <div>
+            <a asp-action="Violations" class="btn btn-outline-danger shadow-sm">
+                <i class="bi bi-exclamation-triangle-fill me-1"></i> مشاهده تخلفات و شکست‌ها
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-circle-fill me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- کارت فیلترها -->
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h6 class="mb-0 fw-bold text-secondary">
+                <i class="bi bi-funnel me-1"></i> فیلتر و جستجوی پیشرفته
+            </h6>
+        </div>
+        <div class="card-body">
+            <form method="get" asp-action="Index">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">شماره لایسنس</label>
+                        <input type="text" asp-for="LicenseNumber" class="form-control form-control-sm text-start" placeholder="مثال: LIC-1A2B3C..." />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">کد سخت‌افزار (HardwareId)</label>
+                        <input type="text" asp-for="HardwareId" class="form-control form-control-sm text-start" placeholder="Machine Fingerprint..." />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">دامنه / IP سرور</label>
+                        <input type="text" asp-for="TargetDomain" class="form-control form-control-sm text-start" placeholder="domain.com" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">نوع رویداد</label>
+                        <select asp-for="EventType" class="form-select form-select-sm">
+                            <option value="">همه رویدادها</option>
+                            <option value="ValidationSuccess">تأیید موفق (Success)</option>
+                            <option value="ValidationFailed">شکست اعتبارسنجی</option>
+                            <option value="TamperedSignature">جعل امضا / توکن نامعتبر</option>
+                            <option value="HardwareMismatch">مغایرت سخت‌افزاری</option>
+                            <option value="Expired">لایسنس منقضی‌شده</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">وضعیت نتیجه</label>
+                        <select asp-for="IsSuccess" class="form-select form-select-sm">
+                            <option value="">همه وضعیت‌ها</option>
+                            <option value="true">فقط موفق</option>
+                            <option value="false">فقط ناموفق / تخلف</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">از تاریخ (UTC)</label>
+                        <input type="datetime-local" asp-for="FromDateUtc" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small text-muted">تا تاریخ (UTC)</label>
+                        <input type="datetime-local" asp-for="ToDateUtc" class="form-control form-control-sm" />
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm flex-grow-1 shadow-sm">
+                            <i class="bi bi-search me-1"></i> اعمال فیلتر
+                        </button>
+                        <a asp-action="Index" class="btn btn-outline-secondary btn-sm" title="پاک‌کردن فیلترها">
+                            <i class="bi bi-arrow-counterclockwise"></i>
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- جدول نمایش نتایج -->
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-light">
+                        <tr class="small text-muted">
+                            <th scope="col" style="width: 140px;">زمان رخداد (UTC)</th>
+                            <th scope="col">شماره لایسنس</th>
+                            <th scope="col">نام مشتری</th>
+                            <th scope="col">نوع رویداد</th>
+                            <th scope="col">وضعیت</th>
+                            <th scope="col">سخت‌افزار / دامنه</th>
+                            <th scope="col">IP کلاینت</th>
+                            <th scope="col" style="width: 100px;">عملیات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Items != null && Model.Items.Any())
+                        {
+                            foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td class="small text-muted dir-ltr font-monospace">
+                                        @item.TimestampUtc.ToString("yyyy-MM-dd HH:mm:ss")
+                                    </td>
+                                    <td>
+                                        <span class="font-monospace fw-bold text-dark">@item.LicenseNumber</span>
+                                    </td>
+                                    <td>@(string.IsNullOrWhiteSpace(item.CustomerName) ? "-" : item.CustomerName)</td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">@item.EventType</span>
+                                    </td>
+                                    <td>
+                                        @if (item.IsSuccess)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                                <i class="bi bi-check-circle-fill me-1"></i> موفق
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1" title="@item.FailureReason">
+                                                <i class="bi bi-x-circle-fill me-1"></i> ناموفق
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="small font-monospace text-muted">
+                                        <div>HW: @(item.HardwareId?.Length > 16 ? item.HardwareId[..16] + "..." : item.HardwareId ?? "-")</div>
+                                        <div>DOM: @(item.TargetDomain ?? "-")</div>
+                                    </td>
+                                    <td class="small font-monospace">@(item.ClientIp ?? "-")</td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary" title="مشاهده جزئیات">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center py-5 text-muted">
+                                    <i class="bi bi-inbox fs-2 d-block mb-2 text-secondary"></i>
+                                    هیچ لاگی با فیلترهای انتخابی یافت نشد.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        @if (Model.Items != null && Model.Items.Any())
+        {
+            <div class="card-footer bg-white text-muted small py-2 d-flex justify-content-between align-items-center">
+                <span>نمایش حداکثر ۱۰۰ رکورد اخیر</span>
+                <span>تعداد یافته‌ها: @Model.Items.Count</span>
+            </div>
+        }
+    </div>
+</div>
