@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Modular.Web.Application.Licensing.Contracts;
@@ -23,45 +24,53 @@ builder.Services.AddSingleton<ILicenseTokenSigner>(sp =>
     return new EcdsaLicenseTokenSigner(privateKey, publicKey);
 });
 
-// ۳. ثبت احراز هویت و Identity (فقط یک‌بار به همراه ApplicationRole)
-builder.Services.AddIdentity<ApplicationUser, ApplicationRole>(options =>
+// ثبت Identity و نقش‌ها
+builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 {
     options.SignIn.RequireConfirmedAccount = false;
-    options.Password.RequireDigit = false;
-    options.Password.RequiredLength = 6;
-    options.Password.RequireNonAlphanumeric = false;
-    options.Password.RequireUppercase = false;
-    options.Password.RequireLowercase = false;
 })
-.AddEntityFrameworkStores<LicenseGeneratorDbContext>()
-.AddDefaultTokenProviders();
+.AddRoles<ApplicationRole>()
+.AddEntityFrameworkStores<LicenseGeneratorDbContext>();
 
-// تنظیم کوکی پیش‌فرض Identity بدون تداخل با AuthenticationOptions
-builder.Services.ConfigureApplicationCookie(options =>
-{
-    options.Cookie.Name = "Modular.LicenseGenerator.Auth";
-    options.LoginPath = "/Identity/Account/Login"; // هدایت به صفحه لاگین درون Areas/Identity
-    options.LogoutPath = "/Identity/Account/Logout";
-    options.AccessDeniedPath = "/Identity/Account/AccessDenied";
-    options.ExpireTimeSpan = TimeSpan.FromHours(8);
-    options.SlidingExpiration = true;
-});
+//builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
+//{
+//    options.Password.RequireDigit = false;
+//    options.Password.RequiredLength = 6;
+//    options.Password.RequireNonAlphanumeric = false;
+//    options.Password.RequireUppercase = false;
+//    options.Password.RequireLowercase = false;
+//})
+//.AddEntityFrameworkStores<LicenseGeneratorDbContext>()
+//.AddDefaultTokenProviders();
 
-// ۴. سرویس‌ها و اینترفیس‌های لایه Application و Infrastructure
+// اگر کنترلر شما به صورت اینترفیس وابستگی دارد، آن را هم مپ کنید:
 builder.Services.AddScoped<ILicenseGeneratorDbContext>(provider =>
     provider.GetRequiredService<LicenseGeneratorDbContext>());
 
 builder.Services.AddScoped<ILicenseIssuerService, LicenseIssuerService>();
 
-// ۵. درگاه پرداخت
+// ۳. درگاه پرداخت
 builder.Services.AddHttpClient<IPaymentGatewayService, ZarinPalPaymentGateway>();
 
-// ۶. سرویس سهمیه
+// ۴. سرویس سهمیه
 builder.Services.AddScoped<IQuotaValidatorService, QuotaValidatorService>();
+
+// ۵. تنظیم صحیح کوکی Identity (جایگزین صحیح AddAuthentication و AddCookie دستی)
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.Name = "Modular.LicenseGenerator.Auth";
+    options.Cookie.HttpOnly = true;
+    options.ExpireTimeSpan = TimeSpan.FromHours(8);
+    options.LoginPath = "/Identity/Account/Login"; // هدایت به صفحه لاگین درون Areas/Identity
+    options.LogoutPath = "/Identity/Account/Logout";
+    options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+    options.SlidingExpiration = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
 
 builder.Services.AddAuthorization();
 
-// ۷. فعال‌سازی هم‌زمان MVC و Razor Pages (برای صفحات Identity)
+// ۶. فعال‌سازی هم‌زمان MVC و Razor Pages (برای صفحات Identity)
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
@@ -78,17 +87,18 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
+// میان‌افزارهای احراز هویت
 app.UseAuthentication();
 app.UseAuthorization();
 
-// ریدارکت ریشه به پنل ادمین
+// ریدایرکت ریشه به پنل ادمین
 app.MapGet("/", context =>
 {
     context.Response.Redirect("/Admin");
     return Task.CompletedTask;
 });
 
-// ۸. ثبت روت‌ها
+// ۷. ثبت روت‌ها
 app.MapControllerRoute(
     name: "areas",
     pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
@@ -100,19 +110,20 @@ app.MapControllerRoute(
 app.MapRazorPages(); // مپ کردن صفحات Areas/Identity/Pages
 app.MapControllers();
 
-// ۹. اجرای Seeder برای ساخت نقش‌ها و کاربران سطوح مختلف
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-    try
-    {
-        await IdentityDataSeeder.SeedRolesAndUsersAsync(services);
-    }
-    catch (Exception ex)
-    {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "خطایی در ثبت اولیه نقش‌ها و کاربران رخ داد.");
-    }
-}
+// اجرای Seeder برای ساخت نقش‌ها و کاربران سطوح مختلف
+//using (var scope = app.Services.CreateScope())
+//{
+//    var services = scope.ServiceProvider;
+//    try
+//    {
+//        await IdentityDataSeeder.SeedRolesAndUsersAsync(services);
+//    }
+//    catch (Exception ex)
+//    {
+//        var logger = services.GetRequiredService<ILogger<Program>>();
+//        logger.LogError(ex, "خطایی در ثبت اولیه نقش‌ها و کاربران رخ داد.");
+//    }
+//}
+
 
 app.Run();
