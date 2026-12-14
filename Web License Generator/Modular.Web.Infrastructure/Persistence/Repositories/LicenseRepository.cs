@@ -1,4 +1,6 @@
-﻿using Modular.Web.Application.Abstractions;
+﻿#nullable enable
+
+using Modular.Web.Application.Abstractions;
 using Modular.Web.Core.Enums;
 
 namespace Modular.Web.Infrastructure.Persistence.Repositories;
@@ -19,10 +21,9 @@ public sealed class LicenseRepository : ILicenseRepository
     {
         var query = _context.Licenses.AsQueryable();
 
-        if (!string.IsNullOrEmpty(tenantId))
+        if (tenantId.HasValue && tenantId.Value != Guid.Empty)
         {
-            // اگر TenantId به صورت رشته ذخیره یا مقایسه شود (در صورت وجود در جدول)
-            query = query.Where(l => l.CustomerName == tenantId || l.CustomerId == tenantId);
+            query = query.Where(l => l.CustomerId == tenantId.Value);
         }
 
         var license = await query
@@ -34,11 +35,10 @@ public sealed class LicenseRepository : ILicenseRepository
             return null;
         }
 
-        var featureCodes = license.Features?
-            .Select(f => f.Code)
-            .Where(c => !string.IsNullOrEmpty(c))
-            .Cast<string>()
-            .ToHashSet(StringComparer.OrdinalIgnoreCase) ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // استخراج ایمن فیچرها با پشتیبانی از هر دو حالت HashSet<string> و جلوگیری از ارجاع اشتباه به فیلدهای ناشناخته
+        var featureCodes = license.Features != null
+            ? new HashSet<string>(license.Features.Where(f => !string.IsNullOrWhiteSpace(f)), StringComparer.OrdinalIgnoreCase)
+            : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         return new LicenseRecord(
             LicenseId: license.Id.ToString(),
@@ -55,32 +55,26 @@ public sealed class LicenseRepository : ILicenseRepository
     /// <summary>
     /// دریافت لیست لایسنس‌های متعلق به کاربر جاری جهت نمایش در پورتال مشتریان
     /// </summary>
-    public async Task<IReadOnlyList<UserLicenseDto>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<UserLicenseDto>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(userId))
-        {
-            return Array.Empty<UserLicenseDto>();
-        }
-
-        // انطباق شناسه کاربر (تبدیل string به Guid با توجه به نوع Guid در ApplicationUser)
-        if (!Guid.TryParse(userId, out var userGuid))
+        if (userId == Guid.Empty)
         {
             return Array.Empty<UserLicenseDto>();
         }
 
         var licenses = await _context.Licenses
-            .Where(l => l.CustomerId == userId || l.CustomerId == userGuid.ToString())
+            .Where(l => l.CustomerId == userId)
             .OrderByDescending(l => l.IssuedDate)
             .ToListAsync(cancellationToken);
 
         return licenses.Select(l => new UserLicenseDto(
             Id: l.Id,
-            UserId: l.CustomerId ?? string.Empty,
+            UserId: l.CustomerId,
             LicenseNumber: l.LicenseKey,
             ProductCode: l.ProductType.ToString(),
             CustomerName: l.CustomerName,
             IssuedDate: l.IssuedDate,
-            ExpiryDate: l.ExpiryDate ?? l.IssuedDate.AddYears(1),
+            ExpiryDate: l.ExpiryDate,
             Status: l.Status,
             TokenRaw: l.LicenseKey,
             Signature: l.Signature
@@ -102,12 +96,12 @@ public sealed class LicenseRepository : ILicenseRepository
 
         return new UserLicenseDto(
             Id: l.Id,
-            UserId: l.CustomerId ?? string.Empty,
+            UserId: l.CustomerId,
             LicenseNumber: l.LicenseKey,
             ProductCode: l.ProductType.ToString(),
             CustomerName: l.CustomerName,
             IssuedDate: l.IssuedDate,
-            ExpiryDate: l.ExpiryDate ?? l.IssuedDate.AddYears(1),
+            ExpiryDate: l.ExpiryDate,
             Status: l.Status,
             TokenRaw: l.LicenseKey,
             Signature: l.Signature

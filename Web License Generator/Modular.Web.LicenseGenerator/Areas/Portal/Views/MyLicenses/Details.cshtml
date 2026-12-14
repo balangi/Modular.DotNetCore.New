@@ -1,0 +1,156 @@
+﻿@model Modular.Web.Application.Abstractions.UserLicenseDto
+@using Modular.Web.Core.Enums
+
+@{
+    ViewData["Title"] = "جزئیات لایسنس";
+    Layout = "_Layout";
+    var isExpired = Model.ExpiryDate < DateTimeOffset.UtcNow;
+}
+
+<div class="container py-4" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb mb-1">
+                    <li class="breadcrumb-item"><a asp-action="Index">لایسنس‌های من</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">مشخصات لایسنس</li>
+                </ol>
+            </nav>
+            <h2 class="h4 fw-bold text-dark">
+                <i class="bi bi-file-earmark-lock2 text-primary me-2"></i>جزئیات فنی و توکن لایسنس
+            </h2>
+        </div>
+        <div>
+            <a asp-action="Index" class="btn btn-outline-secondary me-2">
+                <i class="bi bi-arrow-right me-1"></i>بازگشت به لیست
+            </a>
+            <a asp-action="Download" asp-route-id="@Model.Id" class="btn btn-primary">
+                <i class="bi bi-download me-1"></i>دانلود فایل لایسنس (license.lic)
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- پنل مشخصات کلیدی -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0 fw-bold">اطلاعات هویتی و اعتبارسنجی</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted">شناسه لایسنس:</dt>
+                        <dd class="col-sm-8 font-monospace text-dark">@Model.Id</dd>
+
+                        <dt class="col-sm-4 text-muted">کلید لایسنس:</dt>
+                        <dd class="col-sm-8 font-monospace fw-bold text-primary" dir="ltr">@Model.LicenseNumber</dd>
+
+                        <dt class="col-sm-4 text-muted">نام مشتری / سازمان:</dt>
+                        <dd class="col-sm-8 text-dark">@Model.CustomerName</dd>
+
+                        <dt class="col-sm-4 text-muted">نوع نرم‌افزار / ویرایش:</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-info-subtle text-info border px-2 py-1">@Model.ProductCode</span>
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted">وضعیت فعلی:</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.Status == LicenseStatus.Active && !isExpired)
+                            {
+                                <span class="badge bg-success text-white">فعال و معتبر</span>
+                            }
+                            else if (isExpired)
+                            {
+                                <span class="badge bg-danger text-white">منقضی‌شده</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary text-white">@Model.Status</span>
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4 text-muted">تاریخ صدور:</dt>
+                        <dd class="col-sm-8 font-monospace">@Model.IssuedDate.ToString("yyyy/MM/dd HH:mm:ss")</dd>
+
+                        <dt class="col-sm-4 text-muted">تاریخ پایان اعتبار:</dt>
+                        <dd class="col-sm-8 font-monospace @(isExpired ? "text-danger fw-bold" : "")">
+                            @Model.ExpiryDate.ToString("yyyy/MM/dd HH:mm:ss")
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- پنل راهنمای نصب و امضا -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white border-bottom py-3">
+                    <h5 class="card-title mb-0 fw-bold">نحوه استفاده در ماژول‌ها و سامانه</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-light border mb-3">
+                        <h6 class="fw-bold mb-2"><i class="bi bi-info-circle text-primary me-2"></i>راهنمای فعال‌سازی:</h6>
+                        <ol class="small text-muted mb-0 pe-3">
+                            <li>فایل لایسنس را با دکمه بالا دانلود کنید یا محتوای توکن زیر را کپی نمایید.</li>
+                            <li>فایل را با نام <code>license.lic</code> در ریشه پوشه پروژه وب یا پوشه ماژول‌ها قرار دهید.</li>
+                            <li>سیستم به صورت خودکار با کلید عمومی ECDSA امضای دیجیتال را اعتبارسنجی می‌کند.</li>
+                        </ol>
+                    </div>
+
+                    @if (isExpired)
+                    {
+                        <div class="alert alert-warning border mb-0">
+                            <strong>توجه:</strong> اعتبار این لایسنس به پایان رسیده است. جهت فعال‌سازی مجدد ماژول‌ها، نسبت به تمدید اقدام فرمایید.
+                            <div class="mt-2">
+                                <a asp-action="Renew" asp-route-id="@Model.Id" class="btn btn-warning btn-sm">
+                                    <i class="bi bi-arrow-repeat me-1"></i>ثبت درخواست تمدید آنلاین
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- پنل محتوای توکن و امضای ECDSA -->
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0 fw-bold">
+                        <i class="bi bi-code-slash text-secondary me-2"></i>توکن خام و رشته امضا (Raw License Token)
+                    </h5>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="copyTokenToClipboard()">
+                        <i class="bi bi-clipboard me-1"></i>کپی توکن
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label text-muted small">محتوای توکن رمزنگاری‌شده (JSON / Base64 Payload):</label>
+                        <textarea id="tokenRawArea" class="form-control font-monospace text-start small bg-light" rows="5" readonly dir="ltr">@Model.TokenRaw</textarea>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Signature))
+                    {
+                        <div>
+                            <label class="form-label text-muted small">امضای دیجیتال ECDSA (Digital Signature):</label>
+                            <input type="text" class="form-control font-monospace text-start small bg-light" readonly dir="ltr" value="@Model.Signature" />
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function copyTokenToClipboard() {
+            var copyText = document.getElementById("tokenRawArea");
+            copyText.select();
+            copyText.setSelectionRange(0, 99999);
+            navigator.clipboard.writeText(copyText.value).then(() => {
+                alert("توکن لایسنس با موفقیت در کلیپ‌بورد کپی شد.");
+            });
+        }
+    </script>
+}

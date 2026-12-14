@@ -29,7 +29,9 @@ public sealed class MyLicensesController : Controller
         }
 
         // دریافت لایسنس‌های متعلق به کاربر جاری
-        var licenses = await _licenseRepository.GetByUserIdAsync(userId, cancellationToken);
+        //var licenses = await _licenseRepository.GetByUserIdAsync(Guid.TryParse( userId), cancellationToken);
+        var licenses = await _licenseRepository.GetByUserIdAsync(Guid.NewGuid(), cancellationToken);
+
         return View(licenses);
     }
 
@@ -44,7 +46,7 @@ public sealed class MyLicensesController : Controller
 
         var license = await _licenseRepository.GetByIdAsync(id, cancellationToken);
 
-        if (license is null || !string.Equals(license.UserId, userId, StringComparison.OrdinalIgnoreCase))
+        if (license is null || license.UserId.ToString() != userId)
         {
             return NotFound();
         }

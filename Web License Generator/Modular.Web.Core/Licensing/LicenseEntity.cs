@@ -1,5 +1,4 @@
 #nullable enable
-using System;
 using Modular.Web.Core.Enums;
 
 namespace Modular.Web.Core.Licensing;
@@ -21,7 +20,8 @@ public sealed class LicenseEntity
         string? targetDomain = null,
         string? hardwareId = null,
         string? customerName = null,
-        string? signature = null)
+        string? signature = null,
+        HashSet<string>? features = null)
     {
         if (id == Guid.Empty)
             throw new ArgumentException("License Id cannot be empty.", nameof(id));
@@ -50,6 +50,7 @@ public sealed class LicenseEntity
         CustomerName = customerName?.Trim() ?? string.Empty;
         Signature = signature?.Trim();
         IsActive = Status == LicenseStatus.Active;
+        Features = features ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
     }
 
     public Guid Id { get; private set; }
@@ -73,6 +74,9 @@ public sealed class LicenseEntity
     // پراپرتی کمکی جهت سازگاری کامل با کدهای کلاینت یا فراخوانی‌های احتمالی
     public DateTimeOffset IssuedAtUtc => IssuedDate;
     public DateTimeOffset ExpiresAtUtc => ExpiryDate;
+
+    // لیست کدهای فیچرهای فعال لایسنس
+    public HashSet<string>? Features { get; set; } = new(StringComparer.OrdinalIgnoreCase);
 
     // متد عمومی برای تغییر وضعیت
     public void SetStatus(LicenseStatus newStatus)

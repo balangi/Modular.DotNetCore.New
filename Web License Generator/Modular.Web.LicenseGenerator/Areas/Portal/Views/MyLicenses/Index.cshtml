@@ -1,0 +1,144 @@
+﻿@model IReadOnlyList<Modular.Web.Application.Abstractions.UserLicenseDto>
+@using Modular.Web.Core.Enums
+
+@{
+    ViewData["Title"] = "لایسنس‌های من";
+    Layout = "_Layout";
+}
+
+<div class="container-fluid py-4" dir="rtl">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="h4 fw-bold text-dark mb-1">
+                <i class="bi bi-shield-check text-primary me-2"></i>لایسنس‌های اختصاصی من
+            </h2>
+            <p class="text-muted small mb-0">مشاهده وضعیت لایسنس‌ها، اعتبار زمانی، ماژول‌های فعال و دریافت فایل لایسنس (.lic)</p>
+        </div>
+        <div>
+            <a href="mailto:support@yourdomain.com?subject=درخواست لایسنس جدید" class="btn btn-outline-primary">
+                <i class="bi bi-plus-circle me-1"></i>درخواست خرید لایسنس جدید
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="bi bi-check-circle-fill me-2"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-0">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <div class="text-muted mb-3">
+                        <i class="bi bi-key display-4"></i>
+                    </div>
+                    <h5 class="fw-bold">هیچ لایسنسی برای حساب شما یافت نشد</h5>
+                    <p class="text-muted small mb-3">شما در حال حاضر لایسنس ثبت‌شده‌ای در سیستم ندارید.</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light border-bottom">
+                            <tr>
+                                <th class="text-secondary small fw-semibold py-3 px-3">ردیف</th>
+                                <th class="text-secondary small fw-semibold py-3">شماره / کلید لایسنس</th>
+                                <th class="text-secondary small fw-semibold py-3">نوع محصول (ویرایش)</th>
+                                <th class="text-secondary small fw-semibold py-3">تاریخ صدور</th>
+                                <th class="text-secondary small fw-semibold py-3">تاریخ انقضا</th>
+                                <th class="text-secondary small fw-semibold py-3">وضعیت</th>
+                                <th class="text-secondary small fw-semibold py-3 text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                int index = 1;
+                            }
+                            @foreach (var license in Model)
+                            {
+                                var isExpired = license.ExpiryDate < DateTimeOffset.UtcNow;
+                                <tr>
+                                    <td class="px-3 text-muted">@index</td>
+                                    <td>
+                                        <div class="fw-bold text-dark font-monospace" dir="ltr">@license.LicenseNumber</div>
+                                        <small class="text-muted">مشتری: @license.CustomerName</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">
+                                            <i class="bi bi-box-seam text-secondary me-1"></i>@license.ProductCode
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <span class="font-monospace text-muted small">@license.IssuedDate.ToString("yyyy/MM/dd HH:mm")</span>
+                                    </td>
+                                    <td>
+                                        <span class="font-monospace @(isExpired ? "text-danger fw-bold" : "text-muted") small">
+                                            @license.ExpiryDate.ToString("yyyy/MM/dd HH:mm")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @if (license.Status == LicenseStatus.Active && !isExpired)
+                                        {
+                                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                                                <i class="bi bi-check-circle me-1"></i>فعال
+                                            </span>
+                                        }
+                                        else if (isExpired)
+                                        {
+                                            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                                                <i class="bi bi-clock-history me-1"></i>منقضی‌شده
+                                            </span>
+                                        }
+                                        else if (license.Status == LicenseStatus.Revoked)
+                                        {
+                                            <span class="badge bg-dark-subtle text-dark border border-dark-subtle px-2 py-1">
+                                                <i class="bi bi-slash-circle me-1"></i>ابطال‌شده
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning-subtle text-warning border border-warning-subtle px-2 py-1">
+                                                @license.Status
+                                            </span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a asp-action="Details" asp-route-id="@license.Id" class="btn btn-sm btn-outline-secondary" title="مشاهده جزئیات لایسنس">
+                                                <i class="bi bi-eye"></i> جزئیات
+                                            </a>
+                                            <a asp-action="Download" asp-route-id="@license.Id" class="btn btn-sm btn-outline-primary" title="دانلود فایل لایسنس (.lic)">
+                                                <i class="bi bi-download"></i> دانلود .lic
+                                            </a>
+                                            @if (isExpired || license.ExpiryDate <= DateTimeOffset.UtcNow.AddDays(30))
+                                            {
+                                                <a asp-action="Renew" asp-route-id="@license.Id" class="btn btn-sm btn-warning" title="درخواست تمدید لایسنس">
+                                                    <i class="bi bi-arrow-repeat"></i> تمدید
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                                index++;
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

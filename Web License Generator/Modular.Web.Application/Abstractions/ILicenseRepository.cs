@@ -10,7 +10,7 @@ public interface ILicenseRepository
     Task<LicenseRecord?> GetCurrentAsync(Guid? tenantId = null, CancellationToken cancellationToken = default);
 
     // ۱. دریافت لیست لایسنس‌های متعلق به کاربر/مشتری جاری جهت نمایش در پورتال
-    Task<IReadOnlyList<UserLicenseDto>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<UserLicenseDto>> GetByUserIdAsync(Guid userId, CancellationToken cancellationToken = default);
 
     // ۲. دریافت جزئیات یک لایسنس با شناسه جهت دانلود فایل
     Task<UserLicenseDto?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
@@ -28,7 +28,7 @@ public sealed record LicenseRecord(
 
 public sealed record UserLicenseDto(
     Guid Id,
-    string UserId,
+    Guid UserId,
     string LicenseNumber,
     string ProductCode,
     string CustomerName,

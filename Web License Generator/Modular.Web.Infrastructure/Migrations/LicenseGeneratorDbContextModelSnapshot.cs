@@ -16,7 +16,7 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261214180649_Audit";
+    public override string LastMigrationId => "20261214193705_LicenceFeather";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -318,6 +318,9 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateTimeOffset>("ExpiryDate")
                     .HasColumnType("datetimeoffset");
+
+                b.PrimitiveCollection<string>("Features")
+                    .HasColumnType("nvarchar(max)");
 
                 b.Property<string>("HardwareId")
                     .HasMaxLength(200)
