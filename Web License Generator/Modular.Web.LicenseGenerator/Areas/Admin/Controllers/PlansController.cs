@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Modular.Web.Core.Licensing;
+using Modular.Web.LicenseGenerator.ViewModels;
 
 namespace Modular.Web.LicenseGenerator.Areas.Admin.Controllers;
 
@@ -28,13 +29,13 @@ public sealed class PlansController(LicenseGeneratorDbContext dbContext) : Contr
     [HttpGet]
     public IActionResult Create()
     {
-        return View(new PlanEditModel());
+        return View(new PlanEditViewModel());
     }
 
     // POST: /Admin/Plans/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(PlanEditModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Create(PlanEditViewModel model, CancellationToken cancellationToken)
     {
         if (!ModelState.IsValid)
         {
@@ -66,7 +67,7 @@ public sealed class PlansController(LicenseGeneratorDbContext dbContext) : Contr
             return NotFound();
         }
 
-        var model = new PlanEditModel
+        var model = new PlanEditViewModel
         {
             Id = plan.Id,
             Name = plan.Name,
@@ -83,7 +84,7 @@ public sealed class PlansController(LicenseGeneratorDbContext dbContext) : Contr
     // POST: /Admin/Plans/Edit/5
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(Guid id, PlanEditModel model, CancellationToken cancellationToken)
+    public async Task<IActionResult> Edit(Guid id, PlanEditViewModel model, CancellationToken cancellationToken)
     {
         if (id != model.Id)
         {
@@ -121,15 +122,4 @@ public sealed class PlansController(LicenseGeneratorDbContext dbContext) : Contr
         }
         return RedirectToAction(nameof(Index));
     }
-}
-
-public sealed class PlanEditModel
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public string Code { get; set; } = string.Empty;
-    public decimal Price { get; set; }
-    public int DurationDays { get; set; } = 365;
-    public string? Description { get; set; }
-    public bool IsActive { get; set; } = true;
 }

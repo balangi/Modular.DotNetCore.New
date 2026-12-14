@@ -28,7 +28,7 @@ public sealed class AuditController : Controller
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    // GET: /Admin/Licenses
+    // GET: /Admin/Audit
     [HttpGet]
     public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
@@ -39,7 +39,7 @@ public sealed class AuditController : Controller
         return View(licenses);
     }
 
-    // GET: /Admin/Licenses/Create
+    // GET: /Admin/Audit/Create
     [HttpGet]
     public IActionResult Create()
     {
@@ -51,7 +51,7 @@ public sealed class AuditController : Controller
         return View(model);
     }
 
-    // POST: /Admin/Licenses/Create
+    // POST: /Admin/Audit/Create
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create(LicenseCreateViewModel model, CancellationToken cancellationToken)
@@ -132,7 +132,7 @@ public sealed class AuditController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // POST: /Admin/Licenses/Revoke/5
+    // POST: /Admin/Audit/Revoke/5
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Revoke(Guid id, CancellationToken cancellationToken)

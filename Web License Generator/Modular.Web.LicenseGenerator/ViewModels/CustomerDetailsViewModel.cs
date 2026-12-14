@@ -1,5 +1,4 @@
 ﻿#nullable enable
-using Modular;
 using Modular.Web.Core.Licensing;
 
 namespace Modular.Web.LicenseGenerator.ViewModels;
