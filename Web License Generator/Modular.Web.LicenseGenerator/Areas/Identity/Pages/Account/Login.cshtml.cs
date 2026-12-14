@@ -1,6 +1,7 @@
 // Licensed to the .NET Foundation under one or more agreements.
 // The .NET Foundation licenses this file to you under the MIT license.
 
+#nullable enable
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
@@ -14,12 +15,17 @@ namespace Modular.Web.LicenseGenerator.Areas.Identity.Pages.Account;
 public class LoginModel : PageModel
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
+    private readonly UserManager<ApplicationUser> _userManager;
     private readonly ILogger<LoginModel> _logger;
 
-    public LoginModel(SignInManager<ApplicationUser> signInManager, ILogger<LoginModel> logger)
+    public LoginModel(
+        SignInManager<ApplicationUser> signInManager,
+        UserManager<ApplicationUser> userManager,
+        ILogger<LoginModel> logger)
     {
-        _signInManager = signInManager;
-        _logger = logger;
+        _signInManager = signInManager ?? throw new ArgumentNullException(nameof(signInManager));
+        _userManager = userManager ?? throw new ArgumentNullException(nameof(userManager));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
     /// <summary>
@@ -64,7 +70,7 @@ public class LoginModel : PageModel
 
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
-        ///     directly from your code. This API may change or be removed in future releases.
+        ///     directly from your code. This API may change or be removed in feedback releases.
         /// </summary>
         [Required]
         [DataType(DataType.Password)]
@@ -109,6 +115,22 @@ public class LoginModel : PageModel
             if (result.Succeeded)
             {
                 _logger.LogInformation("User logged in.");
+
+                var user = await _userManager.FindByEmailAsync(Input.Email);
+
+                // اگر آدرس بازگشتی مشخصی داده نشده بود یا فقط ریشه سایت (/) بود، بر اساس نقش هدایت کن
+                if (string.IsNullOrEmpty(returnUrl) || returnUrl == "/" || returnUrl == Url.Content("~/"))
+                {
+                    if (user != null && await _userManager.IsInRoleAsync(user, "Administrator"))
+                    {
+                        return RedirectToAction("Index", "Dashboard", new { area = "Admin" });
+                    }
+
+                    // کاربران عادی / مشتریان
+                    return RedirectToAction("Index", "MyLicenses", new { area = "Portal" });
+                }
+
+                // در صورتی که کاربر سعی در ورود به صفحه خاصی داشته باشد
                 return LocalRedirect(returnUrl);
             }
             if (result.RequiresTwoFactor)

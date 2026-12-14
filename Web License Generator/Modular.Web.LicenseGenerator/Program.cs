@@ -110,6 +110,10 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
+app.MapControllerRoute(
+    name: "portal_area",
+    pattern: "{area:exists}/{controller=MyLicenses}/{action=Index}/{id?}");
+
 app.MapRazorPages(); // مپ کردن صفحات Areas/Identity/Pages
 app.MapControllers();
 
@@ -128,26 +132,5 @@ using (var scope = app.Services.CreateScope())
         logger.LogError(ex, "خطایی در ثبت اولیه نقش‌ها و کاربران رخ داد.");
     }
 }
-
-
-//using (var scope = app.Services.CreateScope())
-//{
-//    var services = scope.ServiceProvider;
-//    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-//    var roleManager = services.GetRequiredService<RoleManager<ApplicationRole>>();
-
-//    // اگر نقش وجود ندارد ایجاد کنید
-//    if (!await roleManager.RoleExistsAsync("Administrator"))
-//    {
-//        await roleManager.CreateAsync(new ApplicationRole { Name = "Administrator" });
-//    }
-
-//    // اگر کاربر وجود دارد به او نقش را بدهید
-//    var user = await userManager.FindByEmailAsync("admin@system.local");
-//    if (user != null && !await userManager.IsInRoleAsync(user, "Administrator"))
-//    {
-//        await userManager.AddToRoleAsync(user, "Administrator");
-//    }
-//}
 
 app.Run();
