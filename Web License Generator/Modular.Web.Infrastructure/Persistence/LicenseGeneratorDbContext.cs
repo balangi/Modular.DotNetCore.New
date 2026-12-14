@@ -1,10 +1,8 @@
 #nullable enable
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
 using Modular.Web.Core.AccessControl;
 using Modular.Web.Core.Licensing;
 using Modular.Web.Core.Modules;
-using Modular.Web.Infrastructure.Identity;
 using Modular.Web.Infrastructure.Licensing;
 using Modular.Web.Infrastructure.Runtime.Identity;
 
@@ -19,10 +17,10 @@ public sealed class LicenseGeneratorDbContext(DbContextOptions<LicenseGeneratorD
     public DbSet<LicenseOrderEntity> Orders => Set<LicenseOrderEntity>();
     public DbSet<LicenseEntity> Licenses => Set<LicenseEntity>();
     public DbSet<QuotaTrackingEntity> QuotaTrackings => Set<QuotaTrackingEntity>();
-    public DbSet<GeneratorUserAccount> Users => Set<GeneratorUserAccount>();
+    public DbSet<ApplicationUser> Users => Set<ApplicationUser>();
     public DbSet<LicensePurchaseOrder> Purchases => Set<LicensePurchaseOrder>();
     public DbSet<AccessLevel> AccessLevels => Set<AccessLevel>();
-    public DbSet<Role> Roles => Set<Role>();
+    public DbSet<ApplicationRole> Roles => Set<ApplicationRole>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

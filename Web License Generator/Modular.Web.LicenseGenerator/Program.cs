@@ -110,20 +110,41 @@ app.MapControllerRoute(
 app.MapRazorPages(); // مپ کردن صفحات Areas/Identity/Pages
 app.MapControllers();
 
+
 // اجرای Seeder برای ساخت نقش‌ها و کاربران سطوح مختلف
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        await IdentityDataSeeder.SeedRolesAndUsersAsync(services);
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "خطایی در ثبت اولیه نقش‌ها و کاربران رخ داد.");
+    }
+}
+
+
 //using (var scope = app.Services.CreateScope())
 //{
 //    var services = scope.ServiceProvider;
-//    try
+//    var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+//    var roleManager = services.GetRequiredService<RoleManager<ApplicationRole>>();
+
+//    // اگر نقش وجود ندارد ایجاد کنید
+//    if (!await roleManager.RoleExistsAsync("Administrator"))
 //    {
-//        await IdentityDataSeeder.SeedRolesAndUsersAsync(services);
+//        await roleManager.CreateAsync(new ApplicationRole { Name = "Administrator" });
 //    }
-//    catch (Exception ex)
+
+//    // اگر کاربر وجود دارد به او نقش را بدهید
+//    var user = await userManager.FindByEmailAsync("admin@system.local");
+//    if (user != null && !await userManager.IsInRoleAsync(user, "Administrator"))
 //    {
-//        var logger = services.GetRequiredService<ILogger<Program>>();
-//        logger.LogError(ex, "خطایی در ثبت اولیه نقش‌ها و کاربران رخ داد.");
+//        await userManager.AddToRoleAsync(user, "Administrator");
 //    }
 //}
-
 
 app.Run();

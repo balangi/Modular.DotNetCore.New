@@ -12,7 +12,7 @@ namespace Modular.Web.Infrastructure.Persistence
             var userManager = serviceProvider.GetRequiredService<UserManager<ApplicationUser>>();
 
             // ۱. تعریف سطوح و نقش‌های سیستم
-            string[] roles = new[] { "Admin", "FederationManager", "Accountant", "PublicUser" };
+            string[] roles = new[] { "Administrator", "FederationManager", "Accountant", "PublicUser" };
 
             foreach (var role in roles)
             {
@@ -28,7 +28,7 @@ namespace Modular.Web.Infrastructure.Persistence
                 userName: "admin@system.local",
                 email: "admin@system.local",
                 password: "Admin@Password123!",
-                role: "Admin"
+                role: "Administrator"
             );
 
             // ۳. ساخت کاربر سطح فدراسیون ورزشی (Federation)

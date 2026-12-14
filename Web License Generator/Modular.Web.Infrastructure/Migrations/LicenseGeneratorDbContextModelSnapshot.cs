@@ -16,7 +16,7 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261213191715_init";
+    public override string LastMigrationId => "20261214165654_UpdateApplicationUser";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -560,31 +560,6 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Modules");
             });
 
-        modelBuilder.Entity("Modular.Web.Infrastructure.Identity.GeneratorUserAccount", b =>
-            {
-                b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("uniqueidentifier");
-
-                b.Property<int>("ActivatedLicensesCount")
-                    .HasColumnType("int");
-
-                b.Property<string>("FullName")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<string>("NationalId")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
-
-                b.Property<int>("PurchasedLicenseQuota")
-                    .HasColumnType("int");
-
-                b.HasKey("Id");
-
-                b.ToTable("Users");
-            });
-
         modelBuilder.Entity("Modular.Web.Infrastructure.Licensing.ActivatedDeviceEntry", b =>
             {
                 b.Property<Guid>("Id")
@@ -617,7 +592,7 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateTime>("ActivatedAt")
                     .HasColumnType("datetime2");
 
-                b.Property<Guid?>("GeneratorUserAccountId")
+                b.Property<Guid?>("ApplicationUserId")
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("HardwareId")
@@ -626,7 +601,7 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("GeneratorUserAccountId");
+                b.HasIndex("ApplicationUserId");
 
                 b.ToTable("ActivatedMachine");
             });
@@ -637,7 +612,7 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
-                b.Property<Guid?>("GeneratorUserAccountId")
+                b.Property<Guid?>("ApplicationUserId")
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("UserId")
@@ -646,7 +621,7 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
 
                 b.HasKey("Id");
 
-                b.HasIndex("GeneratorUserAccountId");
+                b.HasIndex("ApplicationUserId");
 
                 b.ToTable("Purchases");
             });
@@ -708,6 +683,9 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("AccessFailedCount")
                     .HasColumnType("int");
 
+                b.Property<int>("ActivatedLicensesCount")
+                    .HasColumnType("int");
+
                 b.Property<string>("ConcurrencyStamp")
                     .IsConcurrencyToken()
                     .HasColumnType("nvarchar(max)");
@@ -729,6 +707,10 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("EmailConfirmed")
                     .HasColumnType("bit");
 
+                b.Property<string>("FullName")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<bool>("IsActive")
                     .HasColumnType("bit");
 
@@ -748,6 +730,10 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(64)
                     .HasColumnType("nvarchar(64)");
 
+                b.Property<string>("NationalId")
+                    .IsRequired()
+                    .HasColumnType("nvarchar(max)");
+
                 b.Property<string>("NormalizedEmail")
                     .HasMaxLength(256)
                     .HasColumnType("nvarchar(256)");
@@ -764,6 +750,9 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<bool>("PhoneNumberConfirmed")
                     .HasColumnType("bit");
+
+                b.Property<int>("PurchasedLicenseQuota")
+                    .HasColumnType("int");
 
                 b.Property<string>("SecurityStamp")
                     .HasColumnType("nvarchar(max)");
@@ -919,16 +908,16 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Modular.Web.Infrastructure.Licensing.ActivatedMachine", b =>
             {
-                b.HasOne("Modular.Web.Infrastructure.Identity.GeneratorUserAccount", null)
+                b.HasOne("Modular.Web.Infrastructure.Runtime.Identity.ApplicationUser", null)
                     .WithMany("ActivatedLicenses")
-                    .HasForeignKey("GeneratorUserAccountId");
+                    .HasForeignKey("ApplicationUserId");
             });
 
         modelBuilder.Entity("Modular.Web.Infrastructure.Licensing.LicensePurchaseOrder", b =>
             {
-                b.HasOne("Modular.Web.Infrastructure.Identity.GeneratorUserAccount", null)
+                b.HasOne("Modular.Web.Infrastructure.Runtime.Identity.ApplicationUser", null)
                     .WithMany("LicensePurchases")
-                    .HasForeignKey("GeneratorUserAccountId");
+                    .HasForeignKey("ApplicationUserId");
             });
 
         modelBuilder.Entity("Modular.Web.Core.AccessControl.Menu", b =>
@@ -948,16 +937,16 @@ partial class LicenseGeneratorDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Menus");
             });
 
-        modelBuilder.Entity("Modular.Web.Infrastructure.Identity.GeneratorUserAccount", b =>
+        modelBuilder.Entity("Modular.Web.Infrastructure.Licensing.LicensePurchaseOrder", b =>
+            {
+                b.Navigation("ActivatedDevices");
+            });
+
+        modelBuilder.Entity("Modular.Web.Infrastructure.Runtime.Identity.ApplicationUser", b =>
             {
                 b.Navigation("ActivatedLicenses");
 
                 b.Navigation("LicensePurchases");
-            });
-
-        modelBuilder.Entity("Modular.Web.Infrastructure.Licensing.LicensePurchaseOrder", b =>
-            {
-                b.Navigation("ActivatedDevices");
             });
 #pragma warning restore 612, 618
     }
