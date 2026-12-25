@@ -1,0 +1,73 @@
+﻿@using Modular.Web.LicenseGenerator.ViewModels.Portals.Checkouts
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+@model CheckoutOrderViewModel
+
+@{
+    ViewData["Title"] = "صدور و خرید لایسنس";
+    Layout = "_Layout";
+}
+
+<div class="container py-4" dir="rtl">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-cart-check me-2"></i>سفارش و صدور لایسنس آنلاین</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-area="Portal" asp-controller="Checkout" asp-action="ProcessOrder" method="post">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="EditionType" class="form-label fw-bold">نوع نسخه</label>
+                                <select asp-for="EditionType" class="form-select">
+                                    <option value="Accounting">نرم‌افزار حسابداری (Accounting)</option>
+                                    <option value="Federation">مدیریت فدراسیون ورزشی (Federation)</option>
+                                    <option value="Enterprise">نسخه سازمانی کامل (Enterprise)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="DurationMonths" class="form-label fw-bold">مدت زمان اعتبار</label>
+                                <select asp-for="DurationMonths" class="form-select">
+                                    <option value="3">۳ ماهه</option>
+                                    <option value="6">۶ ماهه</option>
+                                    <option value="12" selected>یک‌ساله (با ۱۵٪ تخفیف)</option>
+                                    <option value="24">دوساله (با ۱۵٪ تخفیف)</option>
+                                </select>
+                            </div>
+                            <div class="col-md-12">
+                                <label asp-for="CustomerName" class="form-label fw-bold">نام خریدار / سازمان</label>
+                                <input asp-for="CustomerName" class="form-control" />
+                                <span asp-validation-for="CustomerName" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="TargetDomain" class="form-label fw-bold">دامنه هدف</label>
+                                <input asp-for="TargetDomain" class="form-control font-monospace" dir="ltr" placeholder="example.com یا localhost" />
+                            </div>
+                            <div class="col-md-6">
+                                <label asp-for="HardwareId" class="form-label fw-bold">شناسه سخت‌افزار</label>
+                                <input asp-for="HardwareId" class="form-control font-monospace" dir="ltr" placeholder="اختیاری - قفل سخت‌افزاری" />
+                            </div>
+                        </div>
+
+                        <hr class="my-4" />
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="text-muted">مبلغ کل قابل پرداخت:</span>
+                                <h4 class="fw-bold text-success mb-0 font-monospace">@Model.Amount.ToString("N0") تومان</h4>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-lg px-4">
+                                <i class="bi bi-receipt me-1"></i>ثبت پیش‌فاکتور و مشاهده فاکتور
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

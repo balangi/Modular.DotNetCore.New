@@ -21,7 +21,7 @@ public sealed class LicenseEntity
         string? hardwareId = null,
         string? customerName = null,
         string? signature = null,
-        HashSet<string>? features = null)
+        List<string>? features = null)
     {
         if (id == Guid.Empty)
             throw new ArgumentException("License Id cannot be empty.", nameof(id));
@@ -50,7 +50,7 @@ public sealed class LicenseEntity
         CustomerName = customerName?.Trim() ?? string.Empty;
         Signature = signature?.Trim();
         IsActive = Status == LicenseStatus.Active;
-        Features = features ?? new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        Features = features ?? new List<string>();
     }
 
     public Guid Id { get; private set; }
@@ -76,7 +76,7 @@ public sealed class LicenseEntity
     public DateTimeOffset ExpiresAtUtc => ExpiryDate;
 
     // لیست کدهای فیچرهای فعال لایسنس
-    public HashSet<string>? Features { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+    public List<string>? Features { get; set; } = new();
 
     // متد عمومی برای تغییر وضعیت
     public void SetStatus(LicenseStatus newStatus)

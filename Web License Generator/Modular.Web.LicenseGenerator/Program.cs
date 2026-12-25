@@ -32,18 +32,7 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 .AddRoles<ApplicationRole>()
 .AddEntityFrameworkStores<LicenseGeneratorDbContext>();
 
-//builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
-//{
-//    options.Password.RequireDigit = false;
-//    options.Password.RequiredLength = 6;
-//    options.Password.RequireNonAlphanumeric = false;
-//    options.Password.RequireUppercase = false;
-//    options.Password.RequireLowercase = false;
-//})
-//.AddEntityFrameworkStores<LicenseGeneratorDbContext>()
-//.AddDefaultTokenProviders();
-
-// اگر کنترلر شما به صورت اینترفیس وابستگی دارد، آن را هم مپ کنید:
+// مپ اینترفیس DbContext
 builder.Services.AddScoped<ILicenseGeneratorDbContext>(provider =>
     provider.GetRequiredService<LicenseGeneratorDbContext>());
 
@@ -58,13 +47,13 @@ builder.Services.AddScoped<IQuotaValidatorService, QuotaValidatorService>();
 // ثبت ILicenseRepository در DI Container
 builder.Services.AddScoped<ILicenseRepository, LicenseRepository>();
 
-// ۵. تنظیم صحیح کوکی Identity (جایگزین صحیح AddAuthentication و AddCookie دستی)
+// ۵. تنظیم صحیح کوکی Identity
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.Cookie.Name = "Modular.LicenseGenerator.Auth";
     options.Cookie.HttpOnly = true;
     options.ExpireTimeSpan = TimeSpan.FromHours(8);
-    options.LoginPath = "/Identity/Account/Login"; // هدایت به صفحه لاگین درون Areas/Identity
+    options.LoginPath = "/Identity/Account/Login";
     options.LogoutPath = "/Identity/Account/Logout";
     options.AccessDeniedPath = "/Identity/Account/AccessDenied";
     options.SlidingExpiration = true;
@@ -77,8 +66,19 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole("Administrator"));
 });
 
+// ۵.۱. ثبت کش و سرویس نشست (Session) جهت ذخیره‌سازی داده‌های فرآیند خرید و پرداخت
+builder.Services.AddDistributedMemoryCache();
 
-// ۶. فعال‌سازی هم‌زمان MVC و Razor Pages (برای صفحات Identity)
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.Name = ".Modular.LicenseGenerator.Session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+});
+
+// ۶. فعال‌سازی هم‌زمان MVC و Razor Pages
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
@@ -95,7 +95,10 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-// میان‌افزارهای احراز هویت
+// فعال‌سازی میان‌افزار Session (حتماً قبل از احراز هویت و روت‌های اجرایی)
+app.UseSession();
+
+// میان‌افزارهای احراز هویت و دسترسی
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -115,13 +118,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-app.MapControllerRoute(
-    name: "portal_area",
-    pattern: "{area:exists}/{controller=MyLicenses}/{action=Index}/{id?}");
-
-app.MapRazorPages(); // مپ کردن صفحات Areas/Identity/Pages
+app.MapRazorPages();
 app.MapControllers();
-
 
 // اجرای Seeder برای ساخت نقش‌ها و کاربران سطوح مختلف
 using (var scope = app.Services.CreateScope())

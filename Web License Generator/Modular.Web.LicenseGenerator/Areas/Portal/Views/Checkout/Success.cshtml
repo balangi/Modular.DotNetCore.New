@@ -1,0 +1,36 @@
+﻿@using Modular.Web.LicenseGenerator.ViewModels.Portals.Checkouts
+
+@model CheckoutSuccessViewModel
+
+@{
+    ViewData["Title"] = "تایید پرداخت و صدور لایسنس";
+    Layout = "_Layout";
+}
+
+<div class="container py-4" dir="rtl">
+    <div class="card border-0 shadow-sm rounded-3">
+        <div class="card-body p-4 text-center">
+            <div class="text-success mb-3">
+                <i class="bi bi-check-circle-fill display-3"></i>
+            </div>
+            <h3 class="fw-bold text-success mb-2">پرداخت با موفقیت انجام شد و لایسنس صادر گردید</h3>
+            <p class="text-muted">لایسنس شما به طور خودکار فعال و در پایگاه داده ثبت گردید.</p>
+
+            <div class="alert alert-light border text-start my-4 font-monospace small" dir="ltr">
+                <div><strong>License Key:</strong> @Model.LicenseNumber</div>
+                <div><strong>Product:</strong> @Model.EditionType</div>
+                <div><strong>Expires:</strong> @Model.ExpiryDate.ToString("yyyy-MM-dd HH:mm:ss")</div>
+                <div><strong>Domain:</strong> @(Model.TargetDomain ?? "Any")</div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-2">
+                <a asp-action="DownloadLicenseFile" asp-route-licenseId="@Model.LicenseId" class="btn btn-primary btn-lg">
+                    <i class="bi bi-download me-1"></i>دانلود فایل لایسنس (.lic)
+                </a>
+                <a asp-controller="MyLicenses" asp-action="Index" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-list-ul me-1"></i>مشاهده لایسنس‌های من
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
